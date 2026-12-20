@@ -1,0 +1,5 @@
+﻿{
+  "Description": "Domain ownership verification file for Microsoft 365 - place in the website root",
+  "Domain": "projektopel.de",
+  "Id": "78264adb-e7ef-4db0-8439-921983e0505e"
+}
