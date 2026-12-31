@@ -1,0 +1,290 @@
+/* Projekt Opel – Farben aus dem bisherigen Auftritt: Silber, Stahlblau, Logo-Violett, Marineblau */
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo-kursiv.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:italic;font-display:swap}
+:root{
+  --stahl:#57687c;--stahl-tief:#3b4a5c;--nebel:#a7adbe;--violett:#7c7ebe;--violett-text:#5254a0;--marine:#00338d;
+  --lavendel:#e4def3;--silber:#e6e8ec;--silber-tief:#c3c8d1;--papier:#fff;--papier-kuehl:#f4f6fb;
+  --tinte:#1d2836;--tinte-2:#4d5a6b;--linie:#d5dae3;
+  color-scheme:light
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papier);color:var(--tinte);font:16px/1.55 Archivo,Verdana,Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+figure{margin:0}
+a{color:var(--marine);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--marine);outline-offset:2px}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,1.2rem + 2.9vw,3.1rem);font-weight:800;font-stretch:118%;font-style:italic;letter-spacing:-.012em}
+h2{font-size:clamp(1.4rem,1.15rem + 1.1vw,1.95rem);font-weight:750;font-stretch:112%;font-style:italic}
+h3{font-size:1.08rem;font-weight:700}
+p{margin:0 0 1em;max-width:68ch}
+.breit{width:min(1200px,100% - 40px);margin-inline:auto}
+.sprung{position:absolute;left:-999px;top:0;background:#fff;padding:12px 18px;z-index:99}
+.sprung:focus{left:8px;top:8px}
+.still{color:var(--tinte-2)}
+.nur-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Kopf */
+.kopf{position:sticky;top:0;z-index:20;background:linear-gradient(#fff 35%,#dfe2e8);border-bottom:5px solid var(--stahl);box-shadow:0 1px 0 var(--nebel)}
+.kopf .breit{display:flex;align-items:center;gap:26px;min-height:72px}
+.kopf .logo{flex:none;margin-top:2px}
+.kopf .logo img{width:232px;height:auto}
+.nav{display:flex;align-items:center;gap:2px;margin-left:auto}
+.nav>a,.nav summary{display:flex;align-items:center;min-height:44px;padding:0 13px;color:var(--tinte);font-weight:600;text-decoration:none;cursor:pointer;list-style:none;border-radius:3px}
+.nav summary::-webkit-details-marker{display:none}
+.nav summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.nav details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.nav>a:hover,.nav summary:hover,.nav details[open] summary{background:#fff}
+.nav [aria-current=page]{box-shadow:inset 0 -3px 0 var(--violett)}
+.nav details{position:relative}
+.nav details>div{position:absolute;top:calc(100% + 6px);left:0;min-width:250px;background:#fff;border:1px solid var(--nebel);border-top:4px solid var(--stahl);padding:8px 0;box-shadow:0 14px 30px rgb(29 40 54/.18)}
+.nav details>div a{display:block;padding:9px 18px;color:var(--tinte);text-decoration:none}
+.nav details>div a:hover,.nav details>div a[aria-current=page]{background:var(--papier-kuehl);color:var(--marine)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:0;border-radius:3px;background:var(--marine);color:#fff;font:650 1rem/1.2 Archivo,Arial,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+.knopf:hover{background:#00256a}
+.knopf.zweit{background:#fff;color:var(--marine);box-shadow:inset 0 0 0 2px var(--marine)}
+.knopf.zweit:hover{background:var(--papier-kuehl)}
+.nav .knopf{margin-left:10px;min-height:44px;color:#fff;font-weight:650}
+.nav .knopf:hover{background:#00256a}
+.menue-knopf{display:none}
+
+/* Startseite: Aufmacher */
+.start{position:relative;background:linear-gradient(#f6f7f9,#cdd2da);overflow:hidden}
+.start::before{content:"";position:absolute;top:-10%;bottom:-10%;right:-60px;width:min(56vw,760px);transform:skewX(-24deg);
+  background:linear-gradient(90deg,var(--lavendel) 0 30%,transparent 30.3% 35%,var(--violett) 35.3% 65%,transparent 65.3% 70%,var(--marine) 70.3%)}
+.start .breit{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px 44px;align-items:center;padding-block:clamp(30px,5vw,60px)}
+.start h1{margin-bottom:16px;font-size:clamp(1.8rem,1rem + 2.5vw,2.7rem)}
+.start .text p{font-size:1.1rem;max-width:44ch;margin-bottom:22px}
+.karte{background:#fff;border-radius:4px;box-shadow:0 18px 44px rgb(29 40 54/.22)}
+.finder{background:#fff;border-bottom:1px solid var(--linie)}
+.finder .breit{padding-block:28px 32px}
+.finder h2{margin-bottom:16px}
+.wahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:650;font-size:.94rem}
+select,input,textarea{display:block;width:100%;min-height:48px;margin-top:5px;padding:10px 12px;border:1.5px solid #7f8a9a;border-radius:3px;background:#fff;color:var(--tinte);font:400 1rem/1.4 Archivo,Arial,sans-serif}
+select:disabled{background:var(--papier-kuehl);color:#6a7686;border-color:var(--silber-tief)}
+textarea{min-height:120px;resize:vertical}
+.treffer{margin-top:18px}
+.treffer:empty{display:none}
+.treffer .fuss{margin:12px 0 0}
+
+/* Leistungskurve */
+.kurve{margin:0;padding:18px 20px 14px}
+.kurve figcaption{display:flex;gap:4px 16px;justify-content:space-between;align-items:start;margin-bottom:6px}
+.kurve figcaption strong{display:block;font-size:1.1rem;font-weight:750;font-stretch:108%}
+.kurve figcaption span{font-size:.9rem;color:var(--tinte-2)}
+.schalter{display:flex;flex:none;border:1.5px solid var(--stahl);border-radius:3px;overflow:hidden}
+.schalter button{min-height:38px;padding:0 13px;border:0;background:#fff;color:var(--stahl-tief);font:600 .9rem Archivo,Arial,sans-serif;cursor:pointer}
+.schalter button[aria-pressed=true]{background:var(--stahl);color:#fff}
+.schalter button:focus-visible{outline-offset:-4px}
+.kurve svg{display:block;width:100%;height:300px;touch-action:pan-y}
+.kurve text{font:400 13px Archivo,Arial,sans-serif;fill:var(--tinte-2)}
+.kurve text.name{font-weight:650;fill:var(--tinte)}
+.kurve .werte{min-height:3.1em;margin:4px 0 0;font-size:.92rem;font-variant-numeric:tabular-nums;max-width:none}
+.kurve .werte b{font-weight:650}
+.kurve .werte i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin:0 5px 2px 12px}
+.kurve .werte i.gestrichelt{border-top-style:dashed}
+.kurve .tipp{margin:2px 0 0;font-size:.88rem;max-width:none}
+.kurve details{font-size:.92rem;margin-top:6px}
+.kurve summary{cursor:pointer;color:var(--marine);min-height:32px;display:inline-block;padding-top:5px}
+.kurve .rollen{overflow-x:auto;max-height:280px}
+.kurve table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.kurve th,.kurve td{padding:4px 8px;border-bottom:1px solid var(--linie);text-align:right;font-weight:400}
+.kurve thead th{font-weight:650;position:sticky;top:0;background:#fff}
+
+/* Abschnitte */
+.abschnitt{padding-block:clamp(36px,5vw,62px)}
+.abschnitt.kuehl{background:var(--papier-kuehl)}
+.abschnitt>.breit>h2{margin-bottom:22px}
+.baureihen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.baureihen a{display:flex;flex-direction:column;background:#fff;color:var(--tinte);text-decoration:none;border:1px solid var(--linie)}
+.baureihen img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.baureihen b{display:block;background:var(--stahl);color:#fff;padding:9px 14px;font-weight:700;font-stretch:108%;font-style:italic;font-size:1.1rem}
+.baureihen span{padding:11px 14px 14px;font-size:.96rem}
+.baureihen a:hover b{background:var(--marine)}
+.liste-links{list-style:none;margin:22px 0 0;padding:0;border-top:2px solid var(--stahl)}
+.liste-links a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 20px;gap:6px 20px;align-items:baseline;padding:13px 4px;border-bottom:1px solid var(--linie);color:var(--tinte);text-decoration:none}
+.liste-links b{font-weight:700;font-size:1.06rem}
+.liste-links a::after{content:"";width:8px;height:8px;border:solid var(--violett);border-width:2px 2px 0 0;transform:rotate(45deg);justify-self:end;align-self:center}
+.liste-links a:hover{background:#fff;color:var(--marine)}
+.kuehl .liste-links a:hover{background:#fff}
+.test{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px 50px;align-items:center}
+.test dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;margin:20px 0}
+.test dt{font-size:.94rem;color:var(--tinte-2)}
+.test dd{margin:0;font-size:1.75rem;font-weight:750;font-stretch:110%;font-variant-numeric:tabular-nums;line-height:1.15}
+.gut{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.gut h3{border-top:4px solid var(--violett);padding-top:12px;margin-bottom:7px}
+.gut p{font-size:.98rem;margin:0}
+.kontaktband{background:var(--stahl-tief);color:#fff}
+.kontaktband .breit{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:26px 40px;padding-block:38px;align-items:start}
+.kontaktband a:not(.knopf){color:#fff}
+.kontaktband p{margin:0 0 .4em}
+.kontaktband .tel{font-size:1.5rem;font-weight:750;font-stretch:108%;text-decoration:none}
+
+/* Unterseiten */
+.seitenkopf{background:linear-gradient(#f4f5f8,#d6dae1);position:relative;overflow:hidden}
+.seitenkopf::after{content:"";position:absolute;top:0;bottom:0;right:-30px;width:210px;transform:skewX(-24deg);background:linear-gradient(90deg,var(--lavendel) 0 30%,transparent 30.3% 35%,var(--violett) 35.3% 65%,transparent 65.3% 70%,var(--marine) 70.3%)}
+.seitenkopf .breit{position:relative;padding-block:30px 28px;z-index:1}
+.seitenkopf h1{font-size:clamp(1.75rem,1.2rem + 2.1vw,2.6rem);max-width:calc(100% - 130px)}
+.seitenkopf p{margin:10px 0 0;max-width:62ch}
+.inhalt{padding-block:30px 60px}
+.werkzeug{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px 28px;align-items:start;margin-bottom:26px}
+.werkzeug .sprungliste{padding-top:26px}
+.sprungliste{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.sprungliste a{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border:1px solid var(--nebel);border-radius:3px;background:#fff;color:var(--tinte);text-decoration:none;font-size:.94rem}
+.sprungliste a:hover{border-color:var(--marine);color:var(--marine)}
+.balken{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0;padding:9px 46px 9px 16px;background:var(--stahl);color:#fff;font-size:1.18rem;font-weight:700;font-stretch:108%;font-style:italic;
+  background-image:linear-gradient(114deg,transparent calc(100% - 44px),var(--violett) calc(100% - 44px) calc(100% - 24px),var(--marine) calc(100% - 24px))}
+.balken small{font-size:.92rem;font-weight:450;font-style:normal;font-stretch:100%}
+.gruppe{margin-bottom:30px}
+.gruppe[hidden]{display:none}
+.motoren{width:100%;border-collapse:collapse}
+.motoren th{text-align:left;font-size:.9rem;font-weight:600;color:var(--tinte-2);padding:9px 12px 6px;border-bottom:1px solid var(--linie)}
+.motoren td{padding:11px 12px;border-bottom:1px solid var(--linie);vertical-align:top}
+.motoren .c-motor{width:19%}.motoren .c-serie{width:11%}.motoren .c-leistung{width:23%}.motoren .c-nm{width:10%}.motoren .c-preis{width:172px}
+.motoren td.c-motor{font-weight:700}
+.motoren tr.folge td.c-motor,.motoren tr.folge td.c-serie{color:transparent;user-select:none}
+.motoren .stufe{display:inline-block;margin-right:7px;padding:0 7px;border-radius:2px;background:var(--lavendel);color:#33357c;font-size:.88rem;font-weight:650}
+.motoren .doks{display:block;margin-top:3px;font-size:.94rem}
+.motoren .doks a{margin-right:14px;display:inline-block;padding-block:3px}
+.zahl{font-variant-numeric:tabular-nums}
+.c-leistung b{font-weight:700}
+.strich{display:block;position:relative;height:8px;margin-top:7px;background:#e9ecf2;max-width:260px}
+.strich i,.strich em{position:absolute;top:0;bottom:0;left:0}
+.strich i{background:var(--nebel)}
+.strich em{background:var(--marine);margin-left:2px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px;font-size:.92rem;color:var(--tinte-2)}
+.legende span::before{content:"";display:inline-block;width:22px;height:8px;margin-right:7px;background:var(--nebel)}
+.legende span+span::before{background:var(--marine)}
+.preis{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:42px;padding:4px 10px;border:1.5px solid var(--violett);border-radius:3px;background:#fff;color:var(--marine);font:600 .94rem/1.2 Archivo,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.preis:hover{background:var(--papier-kuehl);border-color:var(--marine)}
+.preis[aria-pressed=true]{background:var(--marine);border-color:var(--marine);color:#fff}
+.preis[aria-pressed=true]::before{content:"";width:6px;height:11px;margin-top:-3px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.teile{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));column-gap:36px}
+.teile li{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:8px 20px;align-items:center;padding:10px 4px 10px 16px;border-bottom:1px solid var(--linie)}
+.teile b{font-weight:650}
+.teile span{display:block;color:var(--tinte-2);font-size:.96rem}
+.teile .marke,.marke{display:inline-block;color:#8a1c1c;background:#fbeaea;padding:1px 8px;font-size:.88rem;font-weight:650;border-radius:2px;margin-top:3px}
+.stufenbild{padding:22px 24px}
+.stufenbild h2{font-size:1.25rem;margin-bottom:12px}
+.stufenbild ul{list-style:none;margin:0;padding:0}
+.stufenbild li{display:grid;grid-template-columns:62px minmax(0,1fr) 172px;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--linie)}
+.stufenbild .strich{height:16px;margin:0;max-width:none}
+.stufenbild small{display:block;font-size:.94rem;font-weight:400;color:var(--tinte-2)}
+.leer{padding:22px;background:var(--papier-kuehl)}
+.zweispaltig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 36px;align-items:start;margin-bottom:34px}
+.zweispaltig>figure img{width:100%}
+.zweispaltig .karte{box-shadow:none;border:1px solid var(--linie)}
+.bilder{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:0 0 34px}
+.bilder figure{margin:0}
+.bilder img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--silber)}
+.bilder.lang img{aspect-ratio:auto;object-fit:contain}
+figcaption{font-size:.94rem;color:var(--tinte-2);margin-top:6px}
+.hinweis{border:1px solid var(--linie);border-left:6px solid var(--violett);background:var(--papier-kuehl);padding:18px 22px;margin-top:22px}
+.hinweis h2,.hinweis h3{font-size:1.1rem;font-style:normal;font-stretch:100%;margin-bottom:6px}
+.hinweis p:last-child{margin:0}
+.meldungen{list-style:none;margin:0;padding:0}
+.meldungen li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 28px;padding:22px 0;border-bottom:1px solid var(--linie)}
+.meldungen img{max-width:200px}
+.meldungen time{font-size:.94rem;color:var(--tinte-2)}
+.meldungen h2{font-size:1.18rem;margin:2px 0 6px}
+.berichte{list-style:none;margin:0;padding:0;border-top:2px solid var(--stahl)}
+.berichte li{padding:20px 0;border-bottom:1px solid var(--linie);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 30px;align-items:center}
+.berichte p{margin:4px 0 0}
+.text{max-width:76ch}
+.recht h2{font-size:1.24rem;margin:34px 0 10px;font-stretch:104%}
+.recht h3{margin:20px 0 6px}
+.recht li{margin-bottom:.4em}
+.recht address{font-style:normal;margin-bottom:1em}
+.formular{border:2px solid var(--stahl);padding:18px 22px;margin:14px 0 24px}
+.anfrage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px 44px;align-items:start}
+.felder{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.felder .ganz{grid-column:1/-1}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:650;font-size:.94rem;padding:0;margin-bottom:4px}
+.radio{display:flex;flex-wrap:wrap;gap:6px 22px}
+.radio label{display:flex;align-items:center;gap:9px;min-height:44px;font-weight:450;font-size:1rem}
+.radio input{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--marine)}
+.positionen{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--linie)}
+.positionen li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--linie)}
+.positionen button{flex:none;min-height:40px;padding:0 10px;border:0;background:none;color:var(--marine);font:600 .94rem Archivo,Arial,sans-serif;text-decoration:underline;cursor:pointer}
+.vorschau{padding:20px 22px;background:var(--papier-kuehl);border:1px solid var(--linie);position:sticky;top:100px}
+.vorschau pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 .95rem/1.5 Archivo,Arial,sans-serif;margin:10px 0 16px}
+.vorschau .knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.leiste{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--stahl-tief);color:#fff;transform:translateY(110%);transition:transform .22s;visibility:hidden}
+.leiste.da{transform:none;visibility:visible}
+.leiste .breit{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:10px}
+.leiste .knopf{background:#fff;color:var(--marine)}
+body.mit-leiste{padding-bottom:70px}
+
+/* Fuß */
+.fuss-seite{background:var(--nebel);color:var(--tinte);border-top:5px solid var(--stahl)}
+.fuss-seite .breit{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:26px 36px;padding-block:34px 20px}
+.fuss-seite h2{font-size:1rem;font-style:normal;font-stretch:100%;margin-bottom:8px}
+.fuss-seite ul{list-style:none;margin:0;padding:0}
+.fuss-seite a{color:var(--tinte);display:inline-block;padding-block:4px}
+.fuss-seite p{margin:0 0 .5em}
+.fuss-seite .klein{grid-column:1/-1;border-top:1px solid #8b93a6;padding-top:14px;font-size:.92rem}
+.fuss-seite .klein p{max-width:110ch}
+
+@media(max-width:1060px){
+  .kopf .breit{flex-wrap:wrap;gap:0 16px}
+  .menue-knopf{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 16px;border:2px solid var(--stahl);border-radius:3px;background:#fff;color:var(--tinte);font:650 1rem Archivo,Arial,sans-serif;cursor:pointer}
+  .nav{display:none;flex:1 0 100%;flex-direction:column;align-items:stretch;gap:0;margin:0 -20px;padding:0 0 14px;background:#fff;max-height:calc(100dvh - 78px);overflow-y:auto}
+  .nav.offen{display:flex}
+  .nav>a,.nav summary{padding:0 20px;min-height:50px;border-bottom:1px solid var(--linie);border-radius:0}
+  .nav summary{background:var(--stahl)!important;color:#fff;justify-content:space-between}
+  .nav details>div{position:static;border:0;box-shadow:none;padding:0}
+  .nav details>div a{padding:12px 20px 12px 34px;border-bottom:1px solid var(--linie)}
+  .nav .knopf{margin:14px 20px 0}
+  .baureihen,.gut{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fuss-seite .breit{grid-template-columns:1fr 1fr}
+}
+@media(max-width:820px){
+  .start .breit,.test,.zweispaltig,.anfrage,.kontaktband .breit{grid-template-columns:minmax(0,1fr)}
+  .start::before{width:110vw;top:48%;right:-120px}
+  .werkzeug{grid-template-columns:minmax(0,1fr)}
+  .werkzeug .sprungliste{padding-top:0}
+  .motoren thead{display:none}
+  .motoren,.motoren tbody{display:block}
+  .motoren tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;padding:13px 4px;border-bottom:1px solid var(--linie)}
+  .motoren td{display:block;padding:0;border:0;width:auto!important}
+  .motoren tr.folge td.c-motor,.motoren tr.folge td.c-serie{color:inherit}
+  .motoren td.c-serie{text-align:right}
+  .motoren td.c-serie:not(:empty)::before{content:"Serie "}
+  .motoren td.c-art,.motoren td.c-preis{grid-column:1/-1}
+  .motoren td.c-leistung{margin-top:4px}
+  .motoren td.c-nm{text-align:right;margin-top:4px}
+  .motoren td.c-preis{margin-top:9px}
+  .strich{width:100%}
+  .vorschau{position:static}
+}
+@media(max-width:600px){
+  .breit{width:calc(100% - 32px)}
+  .nav{margin-inline:-16px}
+  .kopf .logo img{width:190px}
+  .kopf .breit{min-height:62px}
+  .wahl,.felder{grid-template-columns:minmax(0,1fr)}
+  .baureihen{gap:12px}
+  .baureihen span{font-size:.92rem;padding:9px 11px 12px}
+  .baureihen b{padding:8px 11px;font-size:1rem}
+  .gut,.fuss-seite .breit{grid-template-columns:minmax(0,1fr)}
+  .liste-links a{grid-template-columns:minmax(0,1fr) 20px}
+  .liste-links span{grid-row:2;font-size:.95rem;color:var(--tinte-2)}
+  .teile li{grid-template-columns:minmax(0,1fr);padding-left:4px}
+  .meldungen li,.berichte li{grid-template-columns:minmax(0,1fr)}
+  .seitenkopf::after{width:120px;right:-24px}
+  .seitenkopf h1{max-width:calc(100% - 70px)}
+  .seitenkopf p{max-width:calc(100% - 92px)}
+  .kurve{padding:14px 12px 10px}
+  .kurve figcaption{flex-wrap:wrap}
+  .kurve svg{height:250px}
+  .stufenbild{padding:16px}
+  .stufenbild li{grid-template-columns:54px minmax(0,1fr)}
+  .stufenbild li b{grid-column:2}
+  .stufenbild small{display:inline;margin-left:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.kopf,.leiste,.preis,.werkzeug,.kontaktband{display:none!important}.fuss-seite{background:none}}

@@ -1,23 +1,36 @@
 # projektopel.de
 
-Static website of Projekt Opel GmbH, served with GitHub Pages at https://projektopel.de (www.projektopel.de redirects there).
+Website der Projekt Opel GmbH, ausgeliefert über GitHub Pages: https://projektopel.de (www.projektopel.de und projekt-opel.de leiten dorthin um).
 
-The site was moved here in December 2026 from the old IIS webserver (46.4.43.15). The files are the original HTML and images as served there. Changes made during the move:
+**Live ist immer der Zweig `main`.** Die Seiten im Hauptverzeichnis werden aus `_quelle/` erzeugt und nicht von Hand geändert.
 
-- Links written as `http://www.projektopel.de/section=…` are now relative links.
-- `section=service_agb.html` (linked in the footer, but missing on the old server) now forwards to `section=service_agb_garantie.html`.
-- Added `404.html`, `sitemap.xml` (robots.txt already pointed to it), `CNAME` and `.nojekyll`.
+## Ändern
 
-## Editing
+1. Inhalt in `_quelle/` ändern:
+   - `daten.py`: Opel-Motoren, Audi/VW-Turbomotoren und alle Teile
+   - `daten_andere.py`: Dieselmotoren von Audi, VW, BMW, Mercedes und Peugeot
+   - `meldungen.json`: Archiv
+   - `texte/`: Impressum, Datenschutz, AGB und Garantie, Widerruf
+   - `kurven.json`: Messwerte der Leistungskurven, übernommen aus den Datenblättern in `leistungskurven/`
+   - `bauen.py`: Aufbau der Seiten, Menü, Startseite, Kontakt
+2. `python3 _quelle/bauen.py` ausführen (braucht Python 3 und Pillow).
+3. Änderungen in einem eigenen Zweig prüfen, dann nach `main` übernehmen. GitHub Pages veröffentlicht nach ein bis zwei Minuten.
 
-Edit the HTML files and push to `main`. GitHub Pages publishes the change within a minute or two.
+Aussehen: `assets/stil.css`. Funktionen: `assets/seite.js`. Schrift: Archivo (SIL Open Font License), liegt in `assets/fonts/`.
 
-## DNS (Hetzner Robot)
+## Regeln
 
-| Name | Type | Value |
+- Keine Preise auf der Website und in den Datenblättern. Überall steht „Preis auf Anfrage“.
+- Keine Dienste, Schriften, Karten oder Statistiken von anderen Anbietern einbinden. Sonst stimmt die Datenschutzerklärung nicht mehr und ein Cookie-Banner kann nötig werden.
+- Über die Website werden keine Verträge geschlossen. Ein Bestell- oder Kaufknopf würde weitere Pflichten auslösen, zum Beispiel den Widerrufsbutton nach § 356a BGB.
+- Die alten Adressen (`section=….html`, `pics/*.html`) leiten auf die neuen Seiten um und sollen bleiben.
+
+## DNS
+
+| Name | Typ | Wert |
 |---|---|---|
 | projektopel.de | A | 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153 |
 | projektopel.de | AAAA | 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153 |
 | www | CNAME | projekt-opel.github.io. |
 
-Mail records (MX, SPF, DMARC, mail.projektopel.de) are separate and are not used by the website.
+Die Mail-Einträge (MX, SPF, DMARC) sind davon getrennt.
