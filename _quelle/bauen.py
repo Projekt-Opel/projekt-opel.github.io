@@ -3,9 +3,13 @@
 import json, os, re, sys
 from html import escape as h
 Q = os.path.dirname(os.path.abspath(__file__)); W = os.path.dirname(Q); sys.path.insert(0, Q)
-import daten as D, daten_andere as A
+import daten as D, daten_andere as A, daten_test as T
 
 URL = "https://projektopel.de/"
+# Adresse des Formularempfängers (_quelle/formular/senden.php auf einem Webserver) und dessen Betreiber für die Datenschutzerklärung.
+# Leer: Die Formulare öffnen das E-Mail-Programm des Besuchers mit der fertigen Nachricht.
+FORMULAR_ZIEL = ""
+FORMULAR_BETREIBER = ""
 KURVEN = json.load(open(os.path.join(Q, "kurven.json")))
 NAV_OPEL = [("opel-diesel.html", "Dieselmotoren"), ("opel-benzin.html", "Benzinmotoren"), ("speedster.html", "Speedster"), ("astra-zafira-opc.html", "Astra / Zafira OPC"),
             ("omega-b.html", "Omega B"), ("calibra-turbo.html", "Calibra Turbo"), ("vectra-raeder.html", "Vectra C / Signum Räder"), ("nutzfahrzeuge.html", "Nutzfahrzeuge")]
@@ -28,7 +32,7 @@ def seite(datei, titel, beschreibung, inhalt, index=True):
         ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "AutomotiveBusiness", "name": "Projekt Opel GmbH", "url": URL,
              "email": "info@projektopel.de", "image": URL + "pics/speedster-vorne.jpg"}, ensure_ascii=False) + "</script>\n"
     html = f'''<!DOCTYPE html>
-<html lang="de">
+<html lang="de"{f' data-formular="{h(FORMULAR_ZIEL)}"' if FORMULAR_ZIEL else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -56,10 +60,10 @@ def seite(datei, titel, beschreibung, inhalt, index=True):
 {inhalt}
 </main>
 <footer class="fuss-seite"><div class="breit">
-<div><h2>Projekt Opel GmbH</h2><p>Anfragen bitte per E-Mail:<br><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p><a href="anfrage.html">Preis anfragen</a></p></div>
+<div><h2>Projekt Opel GmbH</h2><p>Anfragen bitte per E-Mail oder Formular:<br><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p><a href="kontakt.html">Nachricht schreiben</a><br><a href="anfrage.html">Preis anfragen</a></p></div>
 <div><h2>Opel</h2><ul>{"".join(f'<li><a href="{u}">{t}</a></li>' for u, t in NAV_OPEL)}</ul></div>
 <div><h2>Andere Marken</h2><ul>{"".join(f'<li><a href="{u}">{t}</a></li>' for u, t in NAV_ANDERE)}</ul></div>
-<div><h2>Rechtliches</h2><ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="agb.html">AGB und Garantie</a></li><li><a href="widerruf.html">Widerruf und Gewährleistung</a></li></ul>
+<div><h2>Rechtliches</h2><ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="agb.html">AGB</a></li><li><a href="widerruf.html">Widerruf</a></li></ul>
 <p style="margin-top:12px">In Zusammenarbeit mit <a href="https://loteclegacy.com/">LOTEC</a></p></div>
 <div class="klein"><p>Eigenständiges Unternehmen, nicht mit der Opel Automobile GmbH oder anderen genannten Herstellern verbunden. Marken- und Modellnamen dienen nur der Beschreibung der Fahrzeuge.</p><p>© Projekt Opel GmbH</p></div>
 </div></footer>
@@ -127,7 +131,7 @@ def werkzeug(gruppen):
     return f'''<div class="werkzeug"><label for="suche">Modell oder Motor suchen<input id="suche" type="search" autocomplete="off" placeholder="z. B. {h(gruppen[0][0].split(" / ")[0])} {h(gruppen[0][2][0]["motor"].split(" (")[0])}"></label>
 <ul class="sprungliste" aria-label="Zum Modell springen">{"".join(f'<li><a href="#{anker(g[0])}">{h(g[0])}</a></li>' for g in gruppen)}</ul></div>
 <p class="legende"><span>Leistung Serie</span><span>Mehrleistung nach dem Umbau</span></p>'''
-LEER = f'<p class="leer" id="leer" hidden>Kein Eintrag passt zu Ihrer Suche. Fragen Sie uns trotzdem <a href="anfrage.html">per E-Mail</a>.</p>'
+LEER = f'<p class="leer" id="leer" hidden>Kein Eintrag passt zu Ihrer Suche. <a href="anfrage.html">Fragen Sie uns trotzdem</a>.</p>'
 
 def teile(gruppen, modell):
     o = []
@@ -158,11 +162,8 @@ MAHA = "Gemessen auf Prüfstand MAHA LPS 2000"
 ZULASSUNG = '''<aside class="hinweis"><h2>Zulassung und Versicherung</h2><p>Eine Leistungssteigerung verändert das Fahrzeug. Ohne Abnahme und Eintragung kann die Betriebserlaubnis erlöschen (§ 19 StVZO) und der Versicherungsschutz gefährdet sein. Melden Sie den Umbau Ihrer Kfz-Versicherung. Eine Garantie des Fahrzeugherstellers kann entfallen.</p>
 <p>Für alle Motoren mit Motronic ist die TÜV-Eintragung möglich. Prüf- und Gutachtenkosten berechnen wir im Einzelfall auf Anfrage.</p></aside>'''
 ZULASSUNG_TEILE = '''<aside class="hinweis"><h2>Zulassung und Versicherung</h2><p>Umbauten, die abgenommen oder eingetragen werden müssen, dürfen erst danach im öffentlichen Straßenverkehr bewegt werden. Sonst kann die Betriebserlaubnis erlöschen (§ 19 StVZO) und der Versicherungsschutz gefährdet sein. Melden Sie den Umbau Ihrer Kfz-Versicherung. Auf Wunsch führen wir das Fahrzeug beim TÜV vor.</p></aside>'''
-def garantie(text): return f'<aside class="hinweis"><h2>Garantie</h2><p>{text} Ihre gesetzlichen Rechte bei Mängeln bestehen unabhängig davon. Bedingungen: <a href="agb.html#garantie">AGB, Abschnitt 11</a>.</p></aside>'
-G_STD = "Motor bis 2 Jahre bei Neufahrzeugen, 6 Monate oder 20.000 km bei Gebrauchten. Motronic inkl. Update und Ladeluftkühler 3 Jahre. Jeweils bis 100.000 km Gesamtlaufleistung."
-G_NFZ = "Motor bis 2 Jahre bei Neufahrzeugen, parallel zur Herstellergarantie, 6 Monate oder 20.000 km bei Gebrauchten. Jeweils bis 100.000 km Gesamtlaufleistung."
-G_OMEGA = "Motor 2 Jahre bei Neufahrzeugen, 6 Monate oder 20.000 km bei Gebrauchten. Elektronik und Ladeluftkühler 3 Jahre. Jeweils bis 100.000 km Gesamtlaufleistung."
-G_CALIBRA = "Motor 6 Monate oder 20.000 km. Motronic und Ladeluftkühler 2 Jahre, bis 100.000 km Gesamtlaufleistung."
+KEINE = 'Auf unsere Arbeiten, Leistungssteigerungen und Teile geben wir keine Garantie. Ihre gesetzlichen Rechte bei Mängeln bleiben davon unberührt.'
+GARANTIE = f'<aside class="hinweis"><h2>Keine Garantie</h2><p>{KEINE}</p></aside>'
 
 def bild(src, alt, unter=""):
     from PIL import Image
@@ -177,18 +178,18 @@ seite("opel-diesel.html", "Opel Dieselmotoren: Leistungssteigerung", "Leistungss
   f'<div class="karte">{kurve("astra17", "Astra H 1.7 CDTI", MAHA, {"kw": {"serie": "100 PS", "st1": "130 PS"}, "nm": {"serie": "240 Nm", "st1": "290 Nm"}})}</div>'
   f'<div class="karte">{kurve("antara20", "Antara / Captiva 2.0 CDTI", MAHA, {"kw": {"serie": "150 PS", "st1": "185 PS"}, "nm": {"serie": "320 Nm", "st1": "382 Nm"}})}</div>'
   f'<div class="karte">{kurve("omega25dti", "Omega B 2.5 DTI", MAHA, K_OMEGA)}</div></div>'
-  f'<p>Combo, Vivaro und Movano finden Sie unter <a href="nutzfahrzeuge.html">Nutzfahrzeuge</a>.</p>{ZULASSUNG}{garantie(G_STD)}</div>')
+  f'<p>Combo, Vivaro und Movano finden Sie unter <a href="nutzfahrzeuge.html">Nutzfahrzeuge</a>.</p>{ZULASSUNG}{GARANTIE}</div>')
 
 seite("opel-benzin.html", "Opel Benzinmotoren: Leistungssteigerung", "Leistungssteigerungen für Opel Benzinmotoren: Elektronik, Nockenwellen, Turbo- und Kompressor-Umbauten für Astra, Calibra, Corsa, GT, Omega, Vectra und Zafira. Preis auf Anfrage.",
   kopf("Opel Benzinmotoren", "Elektronik, Nockenwellen, Ladeluftkühler sowie Turbo- und Kompressor-Umbauten. Werte mit Pluszeichen sind der Zuwachs gegenüber der Serie.") +
   f'<div class="breit inhalt">{werkzeug(D.BENZIN)}{LEER}{motorgruppen(D.BENZIN)}<p class="still">* V6-Motoren: Montage der Nockenwellen wird gesondert berechnet, Preis auf Anfrage. Beim Calibra-Umbau gilt für den Vectra Turbo mit Klimaanlage ein Aufpreis auf Anfrage.</p>'
   f'<h2 style="margin:44px 0 18px">Messkurve und Umbaubeispiel</h2><div class="zweispaltig"><div class="karte">{kurve("gt20", "Opel GT 2.0 Turbo", MAHA, {"kw": {"serie": "265 PS", "st1": "304 PS"}, "nm": {"serie": "350 Nm", "st1": "417 Nm"}})}</div>'
   f'{bild("bilder/vectra-i500-kompressor.jpg", "Motorraum eines Opel Vectra B i500 mit Kompressor-Umbau", "Vectra B i500 mit Kompressor-Umbau")}</div>'
-  f'<aside class="hinweis"><h2>Kraftstoff und Luftfilter</h2><p>Elektronik und Nockenwellen der Umbausätze sind auf Super Plus (ROZ 98) ausgelegt. Für alle Modelle empfehlen wir einen K&amp;N-Sportluftfiltereinsatz.</p></aside>{ZULASSUNG}{garantie(G_STD)}</div>')
+  f'<aside class="hinweis"><h2>Kraftstoff und Luftfilter</h2><p>Elektronik und Nockenwellen der Umbausätze sind auf Super Plus (ROZ 98) ausgelegt. Für alle Modelle empfehlen wir einen K&amp;N-Sportluftfiltereinsatz.</p></aside>{ZULASSUNG}{GARANTIE}</div>')
 
 seite("nutzfahrzeuge.html", "Opel Nutzfahrzeuge: Combo, Vivaro, Movano", "Leistungssteigerungen für Opel Combo, Vivaro und Movano mit Dieselmotor. Preis auf Anfrage.",
   kopf("Opel Nutzfahrzeuge", "Mehr Durchzug für Combo, Vivaro und Movano durch Neuprogrammierung der Motorelektronik.") +
-  f'<div class="breit inhalt"><p class="legende"><span>Leistung Serie</span><span>Mehrleistung nach dem Umbau</span></p>{motorgruppen(D.NFZ, "Opel")}{ZULASSUNG}{garantie(G_NFZ)}</div>')
+  f'<div class="breit inhalt"><p class="legende"><span>Leistung Serie</span><span>Mehrleistung nach dem Umbau</span></p>{motorgruppen(D.NFZ, "Opel")}{ZULASSUNG}{GARANTIE}</div>')
 
 def aus_liste(L): return [(g, "", [dict(motor=r[0], serie=r[2], serie_nm=r[3], stufen=[D.st("Leistungsoptimierung", r[4], r[5], r[6])]) for r in v]) for g, v in L]
 AUDI, VW, BMW, MB, PG = (aus_liste(x) for x in (A.AUDI, A.VW, A.BMW, A.MERCEDES, A.PEUGEOT))
@@ -196,10 +197,10 @@ audi2 = [("Audi " + g, z, m) for g, z, m in AUDI]; vw2 = [("VW " + g, z, m) for 
 VAGALL = D.VAG + audi2 + vw2
 seite("audi-vw-seat-skoda.html", "Audi, VW, Seat und Skoda: Leistungssteigerung", "Leistungssteigerungen für Audi, VW, Seat und Skoda: 1.8 Turbo, S3, TT, S4, RS4, RS6 und TDI-Motoren. Preis auf Anfrage.",
   kopf("Audi / VW / Seat / Skoda", "1.8 Turbo, S- und RS-Modelle sowie TDI-Motoren von Audi und VW.") +
-  f'<div class="breit inhalt">{werkzeug(VAGALL)}{LEER}{motorgruppen(VAGALL)}<p class="still">* Endtopf mit Adapter. Halbanlage ab Katalysator ebenfalls auf Anfrage. Sonderzubehör: AP-Rennbremsanlage für die Vorderachse, exklusiv mit TÜV, Preis auf Anfrage.</p>{ZULASSUNG}{garantie(G_STD)}</div>')
+  f'<div class="breit inhalt">{werkzeug(VAGALL)}{LEER}{motorgruppen(VAGALL)}<p class="still">* Endtopf mit Adapter. Halbanlage ab Katalysator ebenfalls auf Anfrage. Sonderzubehör: AP-Rennbremsanlage für die Vorderachse, exklusiv mit TÜV, Preis auf Anfrage.</p>{ZULASSUNG}{GARANTIE}</div>')
 for datei, marke, L, was in (("bmw.html", "BMW", BMW, "1er, 3er, 5er, 7er, X3 und X5 mit Dieselmotor"), ("mercedes.html", "Mercedes", MB, "A-, C-, E-, S-, M- und V-Klasse, Vito und Vaneo mit CDI-Motor"), ("peugeot.html", "Peugeot", PG, "206 bis 807, Partner, Expert und Boxer mit HDI- und TD-Motor")):
     seite(datei, f"{marke}: Leistungssteigerung", f"Leistungssteigerungen für {marke}: {was}. Leistungs- und Drehmomentwerte, Preis auf Anfrage.",
-      kopf(marke, f"Leistungssteigerungen für {was}.") + f'<div class="breit inhalt">{werkzeug(L)}{LEER}{motorgruppen(L, marke)}{ZULASSUNG}{garantie(G_STD)}</div>')
+      kopf(marke, f"Leistungssteigerungen für {was}.") + f'<div class="breit inhalt">{werkzeug(L)}{LEER}{motorgruppen(L, marke)}{ZULASSUNG}{GARANTIE}</div>')
 
 def stufenbild(titel, serie, stufen):
     mx = max(zahl(z["ps"]) for z in stufen) * 1.02
@@ -215,29 +216,29 @@ ab = lambda G: [(anker(g[0]), g[0]) for g in G]
 ms = D.SPEEDSTER_MS
 ms_html = teile([(("Kupplung und Schwungscheibe Motorsport" if g[0] == "Kupplung und Schwungscheibe" else g[0]), g[1], g[2]) for g in ms], "Speedster Turbo Motorsport")
 seite("speedster.html", "Opel Speedster Turbo: Tuning und Motorsport", "Speedster Turbo mit bis zu 258 PS: Leistungsstufen, Ladeluftkühler, Fahrwerk, Bremsen, Räder und Motorsport-Umbauten. Preis auf Anfrage.",
-  kopf("Opel Speedster Turbo", "Zwei eintragungsfähige Leistungsstufen, dazu Fahrwerk, Bremsen, Räder und Umbauten für den Motorsport.") +
+  kopf("Opel Speedster Turbo", "Zwei eintragungsfähige Leistungsstufen, dazu Fahrwerk, Bremsen, Räder und Umbauten für den Motorsport. <a href=\"test-speedster.html\">Im Test von sport auto: 55 von 60 Punkten</a>.") +
   f'<div class="breit inhalt"><div class="zweispaltig">{bild("pics/speedster-vorne.jpg", "Blauer Opel Speedster Turbo von Projekt Opel, schräg von vorn")}<div class="karte">{kurve("speedster", "Speedster Turbo", MAHA, K_SPEED)}</div></div>'
   f'{sprung(*ab(D.SPEEDSTER), ("motorsport", "Motorsport"))}{teile(D.SPEEDSTER, "Speedster Turbo")}'
   f'<h2 style="margin:40px 0 16px">Bilder</h2><div class="bilder">{bild("pics/speedster-seite.jpg", "Opel Speedster Turbo von der Seite")}{bild("pics/speedster-hinten.jpg", "Opel Speedster Turbo von hinten")}{bild("pics/speedsterllkbausatz.jpg", "Teile des Ladeluftkühler-Bausatzes", "Ladeluftkühler-Bausatz: Das Volumen steigt von 3,5 auf 8,8 Liter, alle Rohrquerschnitte sind angepasst.")}{bild("pics/speedsterfahrwerk.jpg", "Rennsport-Fahrwerk mit Ausgleichsbehältern", "Rennsport-Fahrwerk mit 3-fach-Verstellung")}{bild("pics/speedsterbremse.jpg", "Rad und gelochte Bremsscheibe am Speedster", "ATS DTC-Racing und gelochte Bremsscheiben")}{bild("pics/speedsterheckspoiler.jpg", "Heckspoiler am Speedster", "Heckspoiler über die ganze Fahrzeugbreite")}</div>'
   f'<h2 id="motorsport" style="margin:44px 0 12px">Motorsport</h2><p>Leistungssteigerungen oberhalb von Stufe II halten bei diesem Motor nur mit Schmiedekolben. Dafür wird der Motor ausgebaut und komplett zerlegt. Weitere Umbauten lassen sich dabei ohne zusätzliche Montagekosten miterledigen.</p>'
-  f'{ms_html}{ZULASSUNG_TEILE}{garantie(G_STD)}</div>')
+  f'{ms_html}{ZULASSUNG_TEILE}{GARANTIE}</div>')
 
 seite("astra-zafira-opc.html", "Opel Astra G Turbo / OPC und Zafira OPC", "Leistungssteigerung für Astra G Turbo, Astra OPC und Zafira OPC bis 258 PS, dazu Fahrwerk und Bremsanlage. Preis auf Anfrage.",
   kopf("Astra G Turbo / OPC und Zafira OPC", "Zwei Leistungsstufen mit TÜV, dazu Kupplung, Fahrwerk und Bremsanlage.") +
   f'<div class="breit inhalt"><div class="zweispaltig">{bild("pics/astraturbofront.jpg", "Astra Turbo mit großem Ladeluftkühler hinter der Frontschürze", "Der große Ladeluftkühler steht komplett im Fahrtwind. Beim Astra Coupé und Cabrio sind nur dezente Zusatzöffnungen unten an der Frontschürze nötig.")}<div class="karte">{kurve("astraopc", "Astra / Zafira Turbo / OPC", MAHA, K_SPEED)}</div></div>'
   f'{sprung(*ab(D.OPC))}{teile(D.OPC, "Astra G Turbo / OPC, Zafira OPC")}<div class="bilder">{bild("pics/astraturbollk.jpg", "Ladeluftkühler ohne Frontschürze am Astra OPC Turbo", "Ladeluftkühler-Bausatz ohne Frontschürze. Alle Teile sind strömungstechnisch optimiert: weniger Druckverlust, schnelleres Ansprechen.")}</div>'
-  f'<p>Astra H und Zafira B mit 2.0 Turbo stehen bei den <a href="opel-benzin.html#astra-h-zafira-b">Benzinmotoren</a>.</p>{ZULASSUNG_TEILE}{garantie(G_STD)}</div>')
+  f'<p>Astra H und Zafira B mit 2.0 Turbo stehen bei den <a href="opel-benzin.html#astra-h-zafira-b">Benzinmotoren</a>.</p>{ZULASSUNG_TEILE}{GARANTIE}</div>')
 
 seite("omega-b.html", "Opel Omega B: Motoren, Kompressor und Zubehör", "Opel Omega B: Leistungssteigerung für Diesel und Benziner, Kompressor-Umbauten für V6, Räder, Fahrwerk und Zubehör. Preis auf Anfrage.",
   kopf("Opel Omega B", "Vom Elektronik-Update für den Diesel bis zum Kompressor-Umbau für den V6.") +
   f'<div class="breit inhalt"><div class="zweispaltig">{bild("pics/omegav6kompressor.jpg", "Motorraum eines Omega B V6 mit Kompressor", "Omega B V6 mit Kompressor und Ladeluftkühler")}<div class="karte">{kurve("omega25dti", "Omega B 2.5 DTI", MAHA, K_OMEGA)}</div></div>'
   f'{sprung(*ab(D.OMEGA_MOTOREN), *ab(D.OMEGA_TEILE))}<p class="legende"><span>Leistung Serie</span><span>Mehrleistung nach dem Umbau</span></p>{motorgruppen(D.OMEGA_MOTOREN, "Omega B")}<p class="still">* Montage der Nockenwellen wird gesondert berechnet. Bei Nachrüstung auf Stufe II wird der Umbaupreis von Stufe I angerechnet.</p>{teile(D.OMEGA_TEILE, "Omega B")}'
-  f'<p>Die Radhäuser hinten sind größer, deshalb passen an der Hinterachse breitere Felgen. Bei gleichen Felgen mit ET 35 vorn und hinten können wir eine Spurverbreiterung von 30 mm an der Hinterachse vom TÜV eintragen lassen. Für die genannten Räder sind größtenteils keine Arbeiten an den Radhäusern nötig.</p>{ZULASSUNG_TEILE}{garantie(G_OMEGA)}</div>')
+  f'<p>Die Radhäuser hinten sind größer, deshalb passen an der Hinterachse breitere Felgen. Bei gleichen Felgen mit ET 35 vorn und hinten können wir eine Spurverbreiterung von 30 mm an der Hinterachse vom TÜV eintragen lassen. Für die genannten Räder sind größtenteils keine Arbeiten an den Radhäusern nötig.</p>{ZULASSUNG_TEILE}{GARANTIE}</div>')
 
 seite("calibra-turbo.html", "Opel Calibra Turbo: Tuning und Teile", "Opel Calibra Turbo: Leistungsstufen I bis IV, Auspuff, Fahrwerk, AP- und Porsche-Bremsanlage. Preis auf Anfrage.",
   kopf("Opel Calibra Turbo", "Vier Leistungsstufen für den C20LET, dazu Auspuff, Kupplung, Fahrwerk und zwei Bremsanlagen.") +
   f'<div class="breit inhalt"><div class="zweispaltig">{bild("pics/calibrakompressor.jpg", "Motorraum eines Calibra 2.5 V6 mit Kompressor", "Calibra 2.5 V6 mit Kompressor-Umbau")}{stufenbild("Leistungsstufen für den 2.0 Turbo (C20LET)", 204, [m for g in D.BENZIN if g[0] == "Calibra / Vectra A" for m in g[2]][0]["stufen"])}</div>'
-  f'{sprung(*ab(D.CALIBRA))}{teile(D.CALIBRA, "Calibra Turbo")}<p class="still">Für den Vectra Turbo mit Klimaanlage gilt ein Aufpreis auf Anfrage.</p>{ZULASSUNG_TEILE}{garantie(G_CALIBRA)}</div>')
+  f'{sprung(*ab(D.CALIBRA))}{teile(D.CALIBRA, "Calibra Turbo")}<p class="still">Für den Vectra Turbo mit Klimaanlage gilt ein Aufpreis auf Anfrage.</p>{ZULASSUNG_TEILE}{GARANTIE}</div>')
 
 seite("vectra-raeder.html", "Vectra C / Signum: 18-Zoll-Radsätze", "Exklusive 18-Zoll-Rad-/Reifenkombinationen für Opel Vectra C, Vectra Caravan und Signum. Preis auf Anfrage.",
   kopf("18-Zoll-Räder für Vectra C und Signum", "Exklusive Rad-/Reifenkombinationen für Limousine, Caravan und Signum.") +
@@ -280,31 +281,41 @@ seite("index.html", "Projekt Opel GmbH: Der Spezialist für Turbo- und Kompresso
 {kachel("calibra-turbo.html", "pics/calibrakompressor.jpg", "Motorraum eines Calibra V6 mit Kompressor", "Calibra Turbo", "Vier Stufen bis 340 PS, Auspuff und Bremsanlagen")}</div>
 <ul class="liste-links"><li><a href="opel-diesel.html"><b>Dieselmotoren</b><span>{nmot(D.DIESEL)} Motoren, von Agila 1.3 CDTI bis Insignia 2.0 CDTI</span></a></li><li><a href="opel-benzin.html"><b>Benzinmotoren</b><span>{nmot(D.BENZIN)} Motoren, von Corsa 1.4 16V bis Vectra 2.8 V6 Turbo</span></a></li><li><a href="nutzfahrzeuge.html"><b>Nutzfahrzeuge</b><span>Combo, Vivaro und Movano</span></a></li><li><a href="vectra-raeder.html"><b>Vectra C / Signum Räder</b><span>Exklusive 18-Zoll-Radsätze</span></a></li></ul></div></section>
 <section class="abschnitt"><div class="breit"><h2>Andere Marken</h2><ul class="liste-links" style="margin-top:0"><li><a href="audi-vw-seat-skoda.html"><b>Audi / VW / Seat / Skoda</b><span>1.8 Turbo, S3, TT, S4, RS4, RS6 und TDI-Motoren</span></a></li><li><a href="bmw.html"><b>BMW</b><span>1er bis 7er, X3 und X5 mit Dieselmotor</span></a></li><li><a href="mercedes.html"><b>Mercedes</b><span>A-Klasse bis S-Klasse, M-Klasse, Vito und Vaneo mit CDI</span></a></li><li><a href="peugeot.html"><b>Peugeot</b><span>206 bis 807, Partner, Expert und Boxer mit HDI</span></a></li></ul></div></section>
-<section class="abschnitt kuehl"><div class="breit test">{bild("pics/speedster-vorne.jpg", "Opel Speedster Turbo von Projekt Opel")}<div><h2>55 von 60 Punkten im Test von sport auto</h2><p style="margin-top:12px">„Der Projekt Opel-Speedster Turbo ist eine Bombe“, schrieb sport auto 2004. Damals war das Platz 1 der Bestenliste, gefahren mit 265 PS, Gewindefahrwerk und Sportreifen.</p><dl><div><dt>Kleiner Kurs Hockenheim</dt><dd>1.11,7 min</dd></div><div><dt>0 auf 100 km/h</dt><dd>4,9 s</dd></div><div><dt>18-Meter-Slalom</dt><dd>74,0 km/h</dd></div><div><dt>Bremsweg aus 100 km/h, warm</dt><dd>33,8 m</dd></div></dl><p class="still">Quelle: sport auto, Heft 12/2004, Seite 36 bis 39</p><p style="margin:0"><a href="testberichte.html">Alle Testberichte ansehen</a></p></div></div></section>
-<section class="abschnitt"><div class="breit"><h2>Gut zu wissen</h2><div class="gut"><div><h3>Steuergerät einschicken</h3><p>Bei vielen Motoren reicht es, das Steuergerät zu versenden. Astra H und Zafira B mit 2.0 Turbo müssen zu uns kommen.</p></div><div><h3>TÜV-Eintragung</h3><p>Für alle Motoren mit Motronic möglich. Prüf- und Gutachtenkosten berechnen wir im Einzelfall.</p></div><div><h3>Garantie</h3><p>3 Jahre auf Motronic-Änderung und Ladeluftkühler, dazu eine Garantie auf den Motor. Es gelten die <a href="agb.html#garantie">Garantiebedingungen</a>.</p></div><div><h3>Preise</h3><p>Preise nennen wir auf Anfrage, passend zu Ihrem Fahrzeug. Wählen Sie Umbauten und Teile aus und schicken Sie uns alles in einer E-Mail.</p></div></div></div></section>
-<section class="kontaktband"><div class="breit"><div><h2>Schreiben Sie uns</h2><p style="margin-top:8px">Nennen Sie uns Fahrzeug, Motor und Baujahr. Wir antworten mit Preis und Ablauf.</p></div><div><p><a class="tel" href="mailto:info@projektopel.de">info@projektopel.de</a></p><p><a class="knopf" href="anfrage.html" style="margin-top:8px">Preis anfragen</a></p></div></div></section>''')
+<section class="abschnitt kuehl"><div class="breit test">{bild("pics/speedster-vorne.jpg", "Opel Speedster Turbo von Projekt Opel")}<div><h2>55 von 60 Punkten im Test von sport auto</h2><p style="margin-top:12px">„Der Projekt Opel-Speedster Turbo ist eine Bombe“, schrieb sport auto 2004. Damals war das Platz 1 der Bestenliste, gefahren mit 265 PS, Gewindefahrwerk und Sportreifen. Bis 200 km/h war das Serienmodell fast sechs Sekunden langsamer.</p><dl><div><dt>Kleiner Kurs Hockenheim</dt><dd>1.11,7 min</dd></div><div><dt>0 auf 100 km/h</dt><dd>4,9 s</dd></div><div><dt>18-Meter-Slalom</dt><dd>74,0 km/h</dd></div><div><dt>Bremsweg aus 100 km/h, warm</dt><dd>33,8 m</dd></div></dl><p class="still">Quelle: sport auto, Heft 12/2004, Seite 36 bis 39</p><p style="margin:0"><a href="test-speedster.html">Alle Messwerte und der Artikel</a><br><a href="testberichte.html">Weitere Testberichte</a></p></div></div></section>
+<section class="abschnitt"><div class="breit"><h2>Gut zu wissen</h2><div class="gut"><div><h3>Steuergerät einschicken</h3><p>Bei vielen Motoren reicht es, das Steuergerät zu versenden. Astra H und Zafira B mit 2.0 Turbo müssen zu uns kommen.</p></div><div><h3>TÜV-Eintragung</h3><p>Für alle Motoren mit Motronic möglich. Prüf- und Gutachtenkosten berechnen wir im Einzelfall.</p></div><div><h3>Keine Garantie</h3><p>{KEINE}</p></div><div><h3>Preise</h3><p>Preise nennen wir auf Anfrage, passend zu Ihrem Fahrzeug. Wählen Sie Umbauten und Teile aus und schicken Sie uns alles in einer Anfrage.</p></div></div></div></section>
+<section class="stimmenband" aria-label="Fahrer in Opel-Foren"><div class="breit"><h2>Fahrer in Opel-Foren</h2><div class="folien">{"".join(f'''<figure{" class=aktiv" if i == 0 else ""}><blockquote>„{h(z)}“</blockquote><figcaption>{h(w)}, <a href="{h(u)}" rel="noopener noreferrer">{h(f)}</a></figcaption></figure>''' for i, (z, w, f, u) in enumerate(T.STIMMEN))}</div>
+<div class="steuer" hidden><button type="button" class="zurueck" aria-label="Vorherige Stimme"></button><button type="button" class="weiter" aria-label="Nächste Stimme"></button><button type="button" class="halt">Anhalten</button><span class="stand"></span></div><p class="still">Ausgewählte Forenbeiträge. Ob die Verfasser Kunden waren, haben wir nicht überprüft.</p></div></section>
+<section class="kontaktband"><div class="breit"><div><h2>Schreiben Sie uns</h2><p style="margin-top:8px">Nennen Sie uns Fahrzeug, Motor und Baujahr. Wir antworten mit Preis und Ablauf.</p></div><div><p><a class="tel" href="mailto:info@projektopel.de">info@projektopel.de</a></p><p class="knoepfe"><a class="knopf" href="anfrage.html">Preis anfragen</a><a class="knopf" href="kontakt.html">Nachricht schreiben</a></p></div></div></section>''')
 
 # ---------- Testberichte ----------
-B = [("Opel Speedster Turbo", "sport auto, Heft 12/2004, Seite 36 bis 39: „Flunder-Heiler“", "„Der Projekt Opel-Speedster Turbo ist eine Bombe“, schrieb Tester Jens Dralle. Mit 55 von 60 Punkten stand der Wagen damals auf Platz 1 der sport auto-Bestenliste. Bis 200 km/h brauchte das Serienmodell fast sechs Sekunden länger. Testwagen: 195 kW / 265 PS, Schmiedekolben, andere Nockenwellen, Gewindefahrwerk, kürzere Achse und Sportreifen.",
-      [("Kleiner Kurs Hockenheim", "1.11,7 min"), ("18-Meter-Slalom", "74,0 km/h"), ("0 auf 100 km/h", "4,9 s"), ("0 auf 200 km/h", "17,1 s"), ("Bremsweg aus 100 km/h, warm", "33,8 m"), ("Höchstgeschwindigkeit", "250 km/h")], ("speedster.html", "Zum Speedster")),
-     ("Opel Speedster Turbo mit 258 PS", "Autotuning Sonderheft 2005, Seite 59: „Leistung in allen Lagen“", "Firmenporträt mit dem Tuning-Programm für Speedster, Astra, Signum und Vectra und der Rundenzeit auf dem kleinen Kurs.",
-      [("Kleiner Kurs Hockenheim", "1.11,62 min")], ("speedster.html#motorsport", "Zu den Motorsport-Umbauten")),
-     ("Opel Signum 3.0 V6 CDTI", "sport auto: „Kombi ohne Kasten“", "Fahrbericht zur Leistungsstufe I durch Programmierung des Seriensteuergeräts, ohne Zusatzsteuergerät. Auf 100 km/h war das Serienmodell eine Sekunde langsamer.",
-      [("Leistung", "156 kW / 212 PS"), ("Drehmoment", "435 Nm"), ("0 auf 100 km/h", "8,5 s"), ("Höchstgeschwindigkeit", "230 km/h")], ("opel-diesel.html#vectra-c-signum", "Zu den Dieselmotoren")),
-     ("Opel Astra Turbo Coupé", "sport auto, Heft 3/2003, Seite 49: „Out of Rosenheim“", "Fahrbericht zur Leistungsstufe II mit großem Ladeluftkühler. Von 80 auf 120 km/h war der Wagen gut drei Sekunden schneller als die Serie. Sprint auf 100 km/h und Höchstgeschwindigkeit sind Herstellerangaben.",
-      [("Leistung", "190 kW / 258 PS"), ("Drehmoment", "395 Nm"), ("80 auf 120 km/h, 5. Gang", "6,4 s"), ("0 auf 100 km/h", "ca. 6,2 s"), ("Höchstgeschwindigkeit", "260 km/h")], ("astra-zafira-opc.html", "Zum Astra / Zafira OPC")),
-     ("Opel Omega Caravan Turbo", "Extra Tuning, Heft 25/1992, Seite 122 bis 124: „Werner – Beinhart“", "Dreiliter-Sechszylinder mit Turbolader und Ladeluftkühlung im Vergleich dreier Omega-Umbauten.",
-      [("Leistung", "257 kW / 350 PS"), ("Drehmoment", "490 Nm"), ("0 auf 100 km/h", "6,1 s"), ("Höchstgeschwindigkeit", "260 km/h")], ("opel-benzin.html#omega-a-senator-b", "Zum Omega A / Senator B"))]
-STIMMEN = [("Da kannst Du Dich 100% drauf verlassen.", "Fahrer von zwei Omega B und einem Vectra B", "Motor-Talk, 2006", "https://www.motor-talk.de/forum/erfahrung-mit-tuning-von-projekt-opel-t1152232.html"),
-           ("ich bin mit dem Service und der Technik was dort verbaut wird sehr zufrieden", "Fahrer mit Phase 3+", "Vectra-Portal, Januar 2007", "https://vectra-online.de/index.php?thread/25790-projekt-opel/"),
-           ("war mehr als zufrieden damit", "Früherer Fahrer eines 3.0 24V Turbo von Projekt Opel", "Opel-Turbo.de, 2012", "https://www.opel-turbo.de/threads/opel-c30se-auf-turbo-umbauen.112041/"),
-           ("läuft ohne probleme und das schon seit etlichen TKM", "Über den Omega B 2.5 DTI eines Freundes", "Motor-Talk, 2007", "https://www.motor-talk.de/forum/erfahrungen-mit-der-firma-projekt-opel-t1350703.html")]
-seite("testberichte.html", "Testberichte", "Projekt-Opel-Fahrzeuge im Test: Speedster Turbo, Signum 3.0 CDTI, Astra Turbo Coupé und Omega Caravan Turbo mit Messwerten und Quellen.",
-  kopf("Testberichte", "Messwerte unserer Fahrzeuge aus der Fachpresse, mit Heft und Seite zum Nachlesen.") + '<div class="breit inhalt"><ul class="berichte">' +
-  "".join(f'<li><div><h2>{h(t)}</h2><p class="still">{h(q)}</p><p>{h(x)}</p><p><a href="{l[0]}">{h(l[1])}</a></p></div><dl>{"".join(f"<div><dt>{h(a)}</dt><dd>{h(b)}</dd></div>" for a, b in w)}</dl></li>' for t, q, x, w, l in B) +
-  '</ul><section class="stimmen" id="stimmen"><h2>Fahrer in Opel-Foren</h2><div>' +
-  "".join(f'<figure><blockquote>„{h(z)}“</blockquote><figcaption>{h(w)}<br><a href="{h(u)}" rel="noopener noreferrer">{h(f)}</a></figcaption></figure>' for z, w, f, u in STIMMEN) +
-  '</div><p class="still">Ausgewählte öffentliche Forenbeiträge in der Schreibweise der Verfasser. Ob die Verfasser Kunden waren, haben wir nicht überprüft. Über die Links finden Sie die vollständigen Diskussionen.</p></section></div>')
+def scan(datei, vorschau, titel):
+    from PIL import Image
+    b, hh = Image.open(os.path.join(W, "testberichte", vorschau)).size
+    return f'<a class="scan" href="testberichte/{datei}"><img src="testberichte/{vorschau}" alt="Artikel „{h(titel)}“ als Scan" width="{b}" height="{hh}" loading="lazy"><span>Artikel lesen (PDF)</span></a>'
+ALTPREIS = "Preise in den Artikeln stammen aus dem Erscheinungsjahr und gelten nicht mehr. Aktuelle Preise nennen wir auf Anfrage."
+seite("testberichte.html", "Testberichte", "Projekt-Opel-Fahrzeuge im Test: Speedster Turbo, Signum 3.0 CDTI, Astra Turbo Coupé und Omega Caravan Turbo mit Messwerten und den Artikeln als Scan.",
+  kopf("Testberichte", "Unsere Fahrzeuge in der Fachpresse, mit Messwerten und den Artikeln zum Nachlesen.") + '<div class="breit inhalt"><ul class="berichte">' +
+  "".join(f'<li>{scan(d, v, q.split("„")[1].rstrip("“"))}<div><h2>{h(t)}</h2><p class="still">{h(q)}</p><p>{h(x)}</p><p>{"<br>".join(f"""<a href="{u}">{h(z)}</a>""" for u, z in l)}</p></div><dl>{"".join(f"<div><dt>{h(a)}</dt><dd>{h(b)}</dd></div>" for a, b in w)}</dl></li>' for t, q, x, w, d, v, l in T.BERICHTE) +
+  f'</ul><p class="still" style="margin-top:20px">{ALTPREIS}</p></div>')
+
+def balken(zeilen, mx, klasse=""):
+    """Zeilen: Name, Zahl für den Balken, Text dahinter, wahlweise ein weiterer Wert."""
+    return f'<table class="mess {klasse}"><tbody>' + "".join(f'<tr{" class=wir" if z[0].startswith("Projekt Opel") else ""}><th scope="row">{h(z[0])}</th><td class="strecke" aria-hidden="true"><i style="width:{z[1]/mx*100:.1f}%"></i></td><td class="zahl">{h(z[2])}</td>{f"<td class=zahl>{h(z[3])}</td>" if len(z) > 3 else ""}</tr>' for z in zeilen) + "</tbody></table>"
+k1 = lambda v: f"{v:.1f}".replace(".", ",")
+seite("test-speedster.html", "Speedster Turbo im Test von sport auto", "Der Speedster Turbo von Projekt Opel im Test von sport auto 12/2004: 55 von 60 Punkten, 1.11,7 Minuten in Hockenheim, alle Messwerte, Technik und der Artikel als Scan.",
+  kopf("Speedster Turbo im Test von sport auto", "Heft 12/2004, Seite 36 bis 39. Alle Messwerte, die Technik des Testwagens und der Artikel zum Nachlesen.") + f'''<div class="breit inhalt testseite">
+<div class="zweispaltig">{bild("pics/speedster-seite.jpg", "Blauer Opel Speedster Turbo von Projekt Opel, Seitenansicht")}<div><p class="gross">„Der Projekt Opel-Speedster Turbo ist eine Bombe.“</p><p>So fasste Tester Jens Dralle seine Fahrt zusammen. Mit 55 von 60 Punkten setzte sich der Wagen damals an die Spitze der sport auto-Bestenliste. Er war auf trockene Rennstrecken abgestimmt und trotzdem straßenzugelassen.</p>
+<p>Im Vergleich zum Serien-Speedster Turbo:</p><ul><li>0 auf 100 km/h in 4,9 statt 5,1 Sekunden, obwohl die kurze Achse einen zweiten Schaltvorgang verlangt</li><li>0 auf 200 km/h fast sechs Sekunden schneller</li><li>10 km/h mehr auf der Zielgeraden in Hockenheim</li></ul><p style="margin:0"><a class="knopf" href="#artikel">Zum Artikel</a></p></div></div>
+<div class="paar"><section><h2>Die Wertung</h2><p>Sechs Disziplinen mit je zehn Punkten.</p>{balken([(n, p, w or "", f"{p}") for n, w, p in T.PUNKTE], 10, "punkte")}<p class="summe"><b>55 von 60 Punkten</b></p></section>
+<section><h2>Die Bestenliste</h2><p>Auszug aus der sport auto-Bestenliste, Stand Heft 12/2004.</p>{balken([(n, p, f"{p} Punkte") for n, p in T.BESTENLISTE], 60)}</section></div>
+<div class="paar"><section><h2>Beschleunigung</h2><p>Aus dem Stand, in Sekunden.</p>{balken([(f"0 auf {v} km/h", t, k1(t) + " s") for v, t in T.BESCHLEUNIGUNG], 17.1)}</section>
+<section><h2>Durchzug</h2><p>Aus 80 km/h, ohne zu schalten.</p><table class="mess"><thead><tr><th scope="col">Auf</th><th scope="col">4. Gang</th><th scope="col">5. Gang</th></tr></thead><tbody>{"".join(f'<tr><th scope="row">{v} km/h</th><td class="zahl">{a} s</td><td class="zahl">{b} s</td></tr>' for v, a, b in T.ELASTIZITAET)}</tbody></table>
+<h2 style="margin-top:34px">Bremsen</h2><table class="mess"><thead><tr><th scope="col">Bremsung</th><th scope="col">Weg</th><th scope="col">Verzögerung</th></tr></thead><tbody>{"".join(f'<tr><th scope="row">{h(a)}</th><td class="zahl">{b}</td><td class="zahl">{c}</td></tr>' for a, b, c in T.BREMSEN)}</tbody></table></section></div>
+<section><h2>Eine Runde auf dem Kleinen Kurs</h2><p>1.11,7 Minuten in Hockenheim, eine Zehntelsekunde schneller als ein Porsche 911 GT3 RS. In der Senke hielt der Speedster 1,4 g Querbeschleunigung, der Porsche 1,15 g. Vor der Ameisenkurve verzögerte er mit 12,3 m/s².</p>{balken([(n, v, f"{v} km/h", g) for n, v, g in T.RUNDE], 182)}</section>
+<div class="paar"><section><h2>So war der Testwagen umgebaut</h2><ul>{"".join(f"<li>{h(x)}</li>" for x in T.UMBAU)}</ul><p>Fahrwerk, Bremsen, Räder und Motorsport-Umbauten finden Sie auf der <a href="speedster.html">Speedster-Seite</a>. Preise nennen wir auf Anfrage.</p><div class="bilder">{bild("pics/speedsterfahrwerk.jpg", "Rennsport-Fahrwerk mit Ausgleichsbehältern")}{bild("pics/speedsterbremse.jpg", "Rad und gelochte Bremsscheibe am Speedster")}</div></section>
+<section><h2>Technische Daten</h2><dl class="technik">{"".join(f"<div><dt>{h(a)}</dt><dd>{h(b)}</dd></div>" for a, b in T.TECHNIK)}</dl></section></div>
+<section id="artikel"><h2>Der Artikel</h2><p>sport auto, Heft 12/2004: „Flunder-Heiler“ von Jens Dralle. {ALTPREIS}</p><div class="scans">{"".join(f'''<a class="scan" href="testberichte/speedsterturbo.pdf#page={n}"><img src="testberichte/speedsterturbo-{n}.jpg" alt="Seite {35 + n} des Artikels als Scan" width="440" height="{567 if n == 1 else 605}" loading="lazy"><span>Seite {35 + n}</span></a>''' for n in (1, 2, 3, 4))}</div><p><a class="knopf" href="testberichte/speedsterturbo.pdf">Artikel öffnen (PDF, 2,6 MB)</a></p></section>
+</div>''')
 
 # ---------- Archiv ----------
 N = json.load(open(os.path.join(Q, "meldungen.json"), encoding="utf-8"))
@@ -315,28 +326,37 @@ seite("archiv.html", "Archiv", "Meldungen von Projekt Opel aus den Jahren 2003 b
   "".join(f'<li><div>{bild("pics/news/" + n["bild"], n["alt"]) if n.get("bild") else ""}</div><div><time datetime="{n["datum"]}">{datum(n["datum"])}</time><h2>{h(n["titel"])}</h2>{n["html"]}</div></li>'.replace("<figure>", "").replace("</figure>", "") for n in N) + '</ul></div>')
 
 # ---------- Kontakt ----------
-seite("kontakt.html", "Kontakt", "Anfragen an die Projekt Opel GmbH bitte per E-Mail an info@projektopel.de.",
-  kopf("Kontakt", "Anfragen beantworten wir per E-Mail.") + f'''<div class="breit inhalt"><div class="zweispaltig"><div class="recht"><h2 style="margin-top:0">E-Mail</h2><p class="gross"><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p>Diese Adresse gilt für alle Anfragen, auch für Händler und Werkstatttermine.</p>
-<h2>Das hilft uns für eine schnelle Antwort</h2><ul><li>Fahrzeug, Motor und Leistung</li><li>Baujahr und Kilometerstand</li><li>Schaltgetriebe oder Automatik</li><li>gewünschter Umbau oder gewünschte Teile</li><li>Einbau in der Werkstatt oder Versand</li></ul>
-<p>Händler hängen bei der ersten Anfrage bitte einen Scan des Gewerbescheins an.</p><p style="margin-top:22px"><a class="knopf" href="anfrage.html">Preis anfragen</a></p></div>{bild("pics/speedster-schraeg.jpg", "Blauer Opel Speedster Turbo von Projekt Opel")}</div></div>''')
+feld = lambda i, t, k="", x="", typ="text": f'<label for="{i}"{k}>{t}<input id="{i}" name="{i}" type="{typ}" {x}></label>'
+FALLE = '<div class="nur-sr" aria-hidden="true"><label>Dieses Feld bitte frei lassen<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>'
+DS = 'Wie wir mit Ihren Angaben umgehen, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.'
+seite("kontakt.html", "Kontakt", "Schreiben Sie der Projekt Opel GmbH über das Kontaktformular oder per E-Mail an info@projektopel.de.",
+  kopf("Kontakt", "Schreiben Sie uns über das Formular oder direkt per E-Mail.") + f'''<div class="breit inhalt anfrage"><form id="kontakt" autocomplete="on"><h2 style="font-size:1.3rem;margin-bottom:14px">Nachricht schreiben</h2><div class="felder">{feld("name", "Name", "", 'autocomplete="name" required maxlength="120"')}{feld("email", "Ihre E-Mail-Adresse", "", 'autocomplete="email" required maxlength="200"', "email")}{feld("fahrzeug", "Fahrzeug und Motor (freiwillig)", ' class="ganz"', 'placeholder="z. B. Opel Astra G Caravan 2.0 DTI, Baujahr 2002" maxlength="200"')}
+<label for="nachricht" class="ganz">Nachricht<textarea id="nachricht" name="nachricht" required maxlength="6000" style="min-height:170px"></textarea></label></div>{FALLE}<div class="knoepfe" style="margin-top:18px"><button class="knopf" type="submit">Nachricht senden</button></div><p class="meldung" role="status"></p><p class="still" style="font-size:.95rem;margin:0">{DS}</p></form>
+<div class="recht"><h2 style="margin-top:0">E-Mail</h2><p class="gross"><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p>Diese Adresse gilt für alle Anfragen, auch für Händler und Werkstatttermine. Händler schicken uns bei der ersten Anfrage bitte einen Scan des Gewerbescheins per E-Mail.</p>
+<h2>Preis für einen Umbau?</h2><p>In der Preisanfrage wählen Sie Umbauten und Teile aus und geben die Fahrzeugdaten gleich mit an.</p><p><a class="knopf zweit" href="anfrage.html">Preis anfragen</a></p>{bild("pics/speedster-schraeg.jpg", "Blauer Opel Speedster Turbo von Projekt Opel")}</div></div>''')
 
 # ---------- Anfrage ----------
-feld = lambda i, t, k="", x="": f'<label for="{i}"{k}>{t}<input id="{i}" name="{i}" type="text" {x}></label>'
-seite("anfrage.html", "Preis anfragen", "Preisanfrage an Projekt Opel: Umbauten und Teile auswählen, Fahrzeugdaten ergänzen und per E-Mail senden.",
-  kopf("Preis anfragen", "Ergänzen Sie Ihr Fahrzeug. Die Seite stellt daraus eine fertige E-Mail zusammen, die Sie selbst abschicken. Die Anfrage ist unverbindlich und keine Bestellung.") + f'''<div class="breit inhalt anfrage"><form id="anfrage" autocomplete="on" novalidate>
+seite("anfrage.html", "Preis anfragen", "Preisanfrage an Projekt Opel: Umbauten und Teile auswählen, Fahrzeugdaten ergänzen und absenden.",
+  kopf("Preis anfragen", "Ergänzen Sie Ihr Fahrzeug und schicken Sie die Anfrage ab. Sie ist unverbindlich und keine Bestellung.") + f'''<div class="breit inhalt"><form id="anfrage" class="anfrage" autocomplete="on"><div>
 <h2 style="font-size:1.3rem">Ausgewählte Umbauten und Teile</h2><p id="keine" class="still" style="margin-top:8px">Noch nichts ausgewählt. Klicken Sie auf den Fahrzeugseiten auf „Preis auf Anfrage“ oder beschreiben Sie Ihren Wunsch unten in der Nachricht.</p><ul class="positionen" id="positionen"></ul>
-<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihr Fahrzeug</h2><div class="felder">{feld("fahrzeug", "Fahrzeug", "", 'placeholder="z. B. Opel Astra G Caravan"')}{feld("motor", "Motor und Leistung", "", 'placeholder="z. B. 2.0 DTI, 100 PS"')}{feld("baujahr", "Baujahr", "", 'inputmode="numeric"')}{feld("km", "Kilometerstand", "", 'inputmode="numeric"')}
+<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihr Fahrzeug</h2><div class="felder">{feld("fahrzeug", "Fahrzeug", "", 'placeholder="z. B. Opel Astra G Caravan" required maxlength="200"')}{feld("motor", "Motor und Leistung", "", 'placeholder="z. B. 2.0 DTI, 100 PS" maxlength="120"')}{feld("baujahr", "Baujahr", "", 'inputmode="numeric" maxlength="20"')}{feld("km", "Kilometerstand", "", 'inputmode="numeric" maxlength="20"')}
 <label for="getriebe">Getriebe<select id="getriebe" name="getriebe"><option value="">Bitte wählen</option><option>Schaltgetriebe</option><option>Automatik</option></select></label><label for="weg">Ausführung<select id="weg" name="weg"><option value="">Bitte wählen</option><option>Einbau in der Werkstatt</option><option>Versand (Teile oder Steuergerät)</option><option>Noch offen</option></select></label>
-<label for="nachricht" class="ganz">Nachricht<textarea id="nachricht" name="nachricht"></textarea></label></div>
-<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihre Angaben</h2><div class="felder">{feld("name", "Name", "", 'autocomplete="name"')}
-<fieldset class="ganz"><legend>Sie fragen an als</legend><div class="radio"><label><input type="radio" name="kunde" value="Privat" checked>Privatkunde</label><label><input type="radio" name="kunde" value="Händler">Händler</label></div><p id="gewerbe" class="still" hidden>Bitte hängen Sie bei der ersten Anfrage einen Scan des Gewerbescheins an die E-Mail an.</p></fieldset></div></form>
-<div class="vorschau"><h2 style="font-size:1.15rem;font-style:normal;font-stretch:100%">Ihre E-Mail an <span id="empfaenger">info@projektopel.de</span></h2><pre id="vorschau">Guten Tag,</pre><div class="knoepfe"><a class="knopf" id="mail" href="mailto:info@projektopel.de">Im E-Mail-Programm öffnen</a><button class="knopf zweit" id="kopie" type="button">Text kopieren</button></div><p id="meldung" role="status" style="margin:12px 0 0"></p>
-<p class="still" style="margin:14px 0 0;font-size:.95rem">Ihre Eingaben bleiben auf Ihrem Gerät, bis Sie die E-Mail abschicken. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></div></div>''')
+<label for="nachricht" class="ganz">Nachricht<textarea id="nachricht" name="nachricht" maxlength="6000"></textarea></label></div>
+<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihre Angaben</h2><div class="felder">{feld("name", "Name", "", 'autocomplete="name" required maxlength="120"')}{feld("email", "Ihre E-Mail-Adresse", "", 'autocomplete="email" required maxlength="200"', "email")}
+<fieldset class="ganz"><legend>Sie fragen an als</legend><div class="radio"><label><input type="radio" name="kunde" value="Privat" checked>Privatkunde</label><label><input type="radio" name="kunde" value="Händler">Händler</label></div><p id="gewerbe" class="still" hidden>Bitte schicken Sie uns bei der ersten Anfrage einen Scan des Gewerbescheins per E-Mail.</p></fieldset></div>{FALLE}</div>
+<div class="vorschau"><h2 style="font-size:1.15rem;font-style:normal;font-stretch:100%">Ihre Anfrage an info@projektopel.de</h2><pre id="vorschau">Guten Tag,</pre><div class="knoepfe"><button class="knopf" type="submit">Anfrage senden</button><button class="knopf zweit" id="kopie" type="button">Text kopieren</button></div><p class="meldung" role="status"></p>
+<p class="still" style="margin:0;font-size:.95rem">{DS}</p></div></form></div>''')
 
 # ---------- Recht ----------
+if FORMULAR_ZIEL:
+    F_KURZ = "Was Sie in ein Formular eintragen, senden wir erst ab, wenn Sie auf „Senden“ klicken."
+    F_LANG = f"Wenn Sie ein Formular auf dieser Website absenden, überträgt Ihr Browser Ihre Eingaben und Ihre IP-Adresse verschlüsselt an den Webserver unseres Dienstleisters {h(FORMULAR_BETREIBER)}. Er leitet die Nachricht sofort als E-Mail an unser Postfach weiter und speichert den Inhalt nicht. Zum Schutz vor Missbrauch zählt er Nachrichten je Besucher und merkt sich dafür höchstens eine Stunde lang eine verschlüsselte Prüfsumme der IP-Adresse. Rechtsgrundlage dafür ist Art. 6 Abs. 1 Buchst. f DSGVO, unser berechtigtes Interesse ist der Schutz vor automatisierten Nachrichten."
+else:
+    F_KURZ = "Die Formulare senden selbst nichts ab. Sie bereiten eine E-Mail vor, die Sie selbst verschicken."
+    F_LANG = "Was Sie in ein Formular eintragen, bleibt auf Ihrem Gerät. Erst wenn Sie die vorbereitete E-Mail aus Ihrem E-Mail-Programm abschicken, erhalten wir Ihre Angaben."
 for datei, titel, besch in (("impressum.html", "Impressum", "Impressum der Projekt Opel GmbH."), ("datenschutz.html", "Datenschutzerklärung", "Datenschutzerklärung der Projekt Opel GmbH."),
-                            ("agb.html", "Allgemeine Geschäftsbedingungen und Garantie", "AGB und Garantiebedingungen der Projekt Opel GmbH."), ("widerruf.html", "Widerrufsrecht und Gewährleistung", "Widerrufsrecht und gesetzliche Gewährleistung für Kunden der Projekt Opel GmbH.")):
-    seite(datei, titel, besch, kopf(titel) + '<div class="breit inhalt"><div class="text recht">' + open(os.path.join(Q, "texte", datei), encoding="utf-8").read() + "</div></div>")
+                            ("agb.html", "Allgemeine Geschäftsbedingungen", "Allgemeine Geschäftsbedingungen der Projekt Opel GmbH."), ("widerruf.html", "Widerrufsrecht", "Widerrufsrecht für Verbraucher bei der Projekt Opel GmbH.")):
+    seite(datei, titel, besch, kopf(titel) + '<div class="breit inhalt"><div class="text recht">' + open(os.path.join(Q, "texte", datei), encoding="utf-8").read().replace("{{FORMULAR_KURZ}}", F_KURZ).replace("{{FORMULAR}}", F_LANG) + "</div></div>")
 
 # ---------- 404, alte Adressen, Sitemap ----------
 seite("404.html", "Seite nicht gefunden", "Diese Seite gibt es nicht.", kopf("Diese Seite gibt es nicht") + f'<div class="breit inhalt"><p>Die Adresse ist falsch oder die Seite wurde verschoben. Wählen Sie oben im Menü Ihr Fahrzeug oder gehen Sie <a href="index.html">zur Startseite</a>.</p></div>', index=False)

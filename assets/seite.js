@@ -210,20 +210,57 @@
     if (document.fonts) document.fonts.ready.then(zeichnen);
   });
 
-  /* Anfrageseite: stellt den Text zusammen, sendet selbst nichts */
+  /* Formulare: senden an den Empfänger aus data-formular. Ohne Empfänger oder bei einer Störung geht die fertige Nachricht über das E-Mail-Programm. */
+  const ZIEL = document.documentElement.dataset.formular || "", POSTFACH = "info@projektopel.de";
+  const brief = (betreff, t) => "mailto:" + POSTFACH + "?subject=" + encodeURIComponent(betreff) + "&body=" + encodeURIComponent(t.replace(/\n/g, "\r\n"));
+  const versand = (form, betreff, text, fertig) => {
+    const beginn = Date.now(), knopf = $("[type=submit]", form), meldung = $(".meldung", form);
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const b = betreff(), t = text(), link = brief(b, t);
+      if (!ZIEL) {
+        location.href = link;
+        meldung.replaceChildren("Ihr E-Mail-Programm öffnet sich mit der fertigen Nachricht. Schicken Sie sie dort ab. Öffnet sich nichts, schreiben Sie bitte an " + POSTFACH + ".");
+        return;
+      }
+      const f = new FormData();
+      Object.entries({ name: form.elements.name.value, email: form.elements.email.value, website: form.elements.website.value, betreff: b, text: t, dauer: Math.round((Date.now() - beginn) / 1000) }).forEach(([k, v]) => f.append(k, v));
+      knopf.disabled = true; meldung.textContent = "Wird gesendet …";
+      try {
+        const a = await fetch(ZIEL, { method: "POST", body: f, signal: AbortSignal.timeout(20000) });
+        if (!a.ok || !(await a.json()).ok) throw new Error("Antwort " + a.status);
+        const an = form.elements.email.value;
+        fertig();
+        meldung.textContent = "Danke, Ihre Nachricht ist angekommen. Wir antworten an " + an + ".";
+      } catch {
+        meldung.replaceChildren("Das Senden hat nicht geklappt. ", el("a", { href: link }, "Schicken Sie die Nachricht bitte per E-Mail"), ". Ihre Eingaben sind schon eingetragen.");
+      }
+      knopf.disabled = false;
+    });
+  };
+  const wertAus = form => n => (form.elements[n].value || "").trim();
+
+  const kontakt = $("#kontakt");
+  if (kontakt) {
+    const wert = wertAus(kontakt);
+    versand(kontakt, () => "Nachricht" + (wert("fahrzeug") ? ": " + wert("fahrzeug") : " über die Website"),
+      () => [wert("nachricht"), "", ...(wert("fahrzeug") ? ["Fahrzeug: " + wert("fahrzeug")] : []), "Name: " + wert("name"), "E-Mail: " + wert("email")].join("\n"),
+      () => kontakt.reset());
+  }
+
   const form = $("#anfrage");
   if (form) {
-    const pos = $("#positionen"), leer = $("#keine"), vor = $("#vorschau"), mail = $("#mail"), kopie = $("#kopie"), meldung = $("#meldung");
-    const wert = n => (form.elements[n].value || "").trim();
+    const pos = $("#positionen"), leer = $("#keine"), vor = $("#vorschau"), kopie = $("#kopie"), meldung = $(".meldung", form), wert = wertAus(form);
     const text = () => {
-      const z = ["Guten Tag,", "", "bitte nennen Sie mir Preis und Ablauf für:"];
-      if (liste.length) z.push(...liste.map(p => "- " + p)); else z.push("- (bitte Umbau oder Teil ergänzen)");
+      const z = ["Guten Tag,", ""];
+      if (liste.length) z.push("bitte nennen Sie mir Preis und Ablauf für:", ...liste.map(p => "- " + p)); else z.push("bitte nennen Sie mir Preis und Ablauf für einen Umbau.");
       const f = [["Fahrzeug", "fahrzeug"], ["Motor", "motor"], ["Baujahr", "baujahr"], ["Kilometerstand", "km"], ["Getriebe", "getriebe"], ["Ausführung", "weg"]].filter(([, n]) => wert(n)).map(([t, n]) => t + ": " + wert(n));
       if (wert("kunde") === "Händler") f.push("Anfrage als: Händler");
       if (f.length) z.push("", ...f);
       if (wert("nachricht")) z.push("", wert("nachricht"));
       z.push("", "Mit freundlichen Grüßen");
       if (wert("name")) z.push(wert("name"));
+      if (wert("email")) z.push(wert("email"));
       return z.join("\n");
     };
     const neu = () => {
@@ -233,21 +270,39 @@
         return el("li", {}, el("span", {}, p), b);
       }));
       leer.hidden = liste.length > 0;
-      const t = text(), an = "info@projektopel.de";
-      vor.textContent = t; $("#empfaenger").textContent = an; $("#gewerbe").hidden = wert("kunde") !== "Händler";
-      mail.href = "mailto:" + an + "?subject=" + encodeURIComponent("Preisanfrage" + (wert("fahrzeug") ? " " + wert("fahrzeug") : "")) + "&body=" + encodeURIComponent(t.replace(/\n/g, "\r\n"));
-      meldung.textContent = "";
+      vor.textContent = text(); $("#gewerbe").hidden = wert("kunde") !== "Händler";
     };
-    form.addEventListener("input", neu);
-    form.addEventListener("submit", e => e.preventDefault());
+    form.addEventListener("input", () => { neu(); meldung.textContent = ""; });
     addEventListener("pageshow", neu);
+    versand(form, () => "Preisanfrage" + (wert("fahrzeug") ? " " + wert("fahrzeug") : ""), text, () => { liste = []; sichern(); form.reset(); neu(); });
     kopie.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(text()); meldung.textContent = "Text kopiert. Fügen Sie ihn in eine E-Mail an " + $("#empfaenger").textContent + " ein."; }
+      try { await navigator.clipboard.writeText(text()); meldung.textContent = "Text kopiert. Sie können ihn in eine E-Mail an " + POSTFACH + " einfügen."; }
       catch {
         const r = document.createRange(); r.selectNodeContents(vor); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
         meldung.textContent = "Der Text ist markiert. Kopieren Sie ihn mit Strg+C.";
       }
     });
     neu();
+  }
+
+  /* Stimmen auf der Startseite: wechseln alle sieben Sekunden, halten bei Berührung, Fokus und auf Knopfdruck an */
+  const band = $(".stimmenband");
+  if (band) {
+    const F = $$("figure", band), halt = $(".halt", band), stand = $(".stand", band), ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    let i = 0, laeuft = !ruhig, pause = false;
+    const zeige = n => {
+      i = (n + F.length) % F.length;
+      F.forEach((f, k) => f.classList.toggle("aktiv", k === i));
+      stand.textContent = i + 1 + " von " + F.length;
+    };
+    const lauf = an => { laeuft = an; halt.textContent = an ? "Anhalten" : "Abspielen"; $(".folien", band).setAttribute("aria-live", an ? "off" : "polite"); };
+    $(".zurueck", band).addEventListener("click", () => { lauf(false); zeige(i - 1); });
+    $(".weiter", band).addEventListener("click", () => { lauf(false); zeige(i + 1); });
+    halt.addEventListener("click", () => lauf(!laeuft));
+    band.addEventListener("pointerenter", () => pause = true); band.addEventListener("pointerleave", () => pause = false);
+    $(".folien", band).addEventListener("focusin", () => pause = true); $(".folien", band).addEventListener("focusout", () => pause = false);
+    $(".steuer", band).hidden = false;
+    zeige(0); lauf(laeuft);
+    setInterval(() => { if (laeuft && !pause && !document.hidden) zeige(i + 1); }, 7000);
   }
 }
