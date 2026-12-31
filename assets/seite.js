@@ -20,7 +20,7 @@
     knopf.setAttribute("aria-expanded", offen);
     knopf.textContent = offen ? "Schließen" : "Menü";
   });
-  const gross = matchMedia("(min-width:1131px)");
+  const gross = matchMedia("(min-width:1151px)");
   $$(".nav details").forEach(d => d.addEventListener("toggle", () => {
     if (d.open && gross.matches) $$(".nav details").forEach(x => { if (x !== d) x.open = false; });
   }));

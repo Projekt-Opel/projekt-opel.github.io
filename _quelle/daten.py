@@ -339,7 +339,7 @@ OMEGA_MOTOREN = [
    mo("V6 2.6", 180, st("4 Nockenwellen *", "+18", None, 248), st("Kompressor mit Ladeluftkühler, Elektronik, Auspuff, Montage", 190, 258, 330)),
    mo("V6 3.0 (MV6)", 211, st("4 Nockenwellen, Elektronik *", "+21", None, 290),
       st("Kompressor-Bausatz (ca. 240 Teile), Montage aller Teile, Fahrzeugabstimmung, TÜV", 218, 296, 370, doks=[("Motorraum ansehen", "pics/omegav6kompressor98.jpg")]),
-      st("Wie zuvor, mit größerem Kompressor, inkl. Montage", 235, 320, 405)),
+      st("Wie zuvor, mit größerem Kompressor, inkl. Montage", 240, 326, 405)),
    mo("V6 3.2", 218, st("4 Nockenwellen *", "+18", None, 302), st("Kompressor mit Ladeluftkühler, Elektronik, Auspuff, Montage", 216, 294, 385, doks=[("Motorraum ansehen", "pics/omegav6kompressor.jpg")])),
  ]),
 ]

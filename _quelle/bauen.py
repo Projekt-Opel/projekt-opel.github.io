@@ -49,7 +49,7 @@ def seite(datei, titel, beschreibung, inhalt, index=True):
 <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
 <header class="kopf"><div class="breit">
 <a class="logo" href="index.html"><img src="assets/logo.svg" alt="Projekt Opel GmbH, zur Startseite" width="232" height="48"></a>
-<a class="partner" href="https://loteclegacy.com/" target="_blank" rel="noopener"><span>in Zusammenarbeit mit</span> <img src="assets/lotec.svg" alt="LOTEC" width="84" height="23"></a>
+<a class="partner" href="https://loteclegacy.com/" target="_blank" rel="noopener"><span>in Zusammenarbeit mit</span> <img src="assets/lotec.svg" alt="LOTEC" width="42" height="11"></a>
 <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="nav">Menü</button>
 <nav class="nav" id="nav" aria-label="Hauptmenü">{gruppe("Opel", NAV_OPEL)}{gruppe("Andere Marken", NAV_ANDERE)}{a("testberichte.html", "Testberichte")}{a("archiv.html", "Archiv")}{a("kontakt.html", "Kontakt")}{a("anfrage.html", "Preis anfragen", ' class="knopf"')}</nav>
 </div></header>
