@@ -371,4 +371,4 @@ body.mit-leiste{padding-bottom:70px}
   .stimmenband .breit{padding-right:0}
   .stimmenband::after{display:none}
 }
-@media(max-width:350px){.mess .strecke{display:none}}
+@media(max-width:359px){.mess .strecke{display:none}.technik div{grid-template-columns:minmax(0,1fr);gap:0}}
