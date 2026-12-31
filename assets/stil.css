@@ -118,9 +118,10 @@ textarea{min-height:120px;resize:vertical}
 .gut h3{border-top:4px solid var(--violett);padding-top:12px;margin-bottom:7px}
 .gut p{font-size:.98rem;margin:0}
 .kontaktband{background:var(--stahl-tief);color:#fff}
-.kontaktband .breit{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:26px 40px;padding-block:38px;align-items:start}
+.kontaktband .breit{display:grid;grid-template-columns:1.4fr 1fr;gap:26px 40px;padding-block:38px;align-items:start}
 .kontaktband a:not(.knopf){color:#fff}
 .kontaktband p{margin:0 0 .4em}
+.kontaktband .knopf{background:#fff;color:var(--marine)}
 .kontaktband .tel{font-size:1.5rem;font-weight:750;font-stretch:108%;text-decoration:none}
 
 /* Unterseiten */
@@ -191,10 +192,16 @@ figcaption{font-size:.94rem;color:var(--tinte-2);margin-top:6px}
 .meldungen time{font-size:.94rem;color:var(--tinte-2)}
 .meldungen h2{font-size:1.18rem;margin:2px 0 6px}
 .berichte{list-style:none;margin:0;padding:0;border-top:2px solid var(--stahl)}
-.berichte li{padding:20px 0;border-bottom:1px solid var(--linie);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 30px;align-items:center}
-.berichte p{margin:4px 0 0}
+.berichte li{padding:26px 0;border-bottom:1px solid var(--linie);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px 44px;align-items:start}
+.berichte h2{font-size:1.3rem}
+.berichte p{margin:6px 0 0}
+.berichte dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px;margin:0}
+.berichte dt{font-size:.94rem;color:var(--tinte-2)}
+.berichte dd{margin:0;font-size:1.4rem;font-weight:750;font-stretch:108%;font-variant-numeric:tabular-nums;line-height:1.2}
+.gross{font-size:1.5rem;font-weight:700;font-stretch:106%;margin-bottom:.5em}
 .text{max-width:76ch}
 .recht h2{font-size:1.24rem;margin:34px 0 10px;font-stretch:104%}
+.recht .hinweis h2,.recht .hinweis h3{margin-top:0}
 .recht h3{margin:20px 0 6px}
 .recht li{margin-bottom:.4em}
 .recht address{font-style:normal;margin-bottom:1em}
@@ -275,6 +282,9 @@ body.mit-leiste{padding-bottom:70px}
   .liste-links span{grid-row:2;font-size:.95rem;color:var(--tinte-2)}
   .teile li{grid-template-columns:minmax(0,1fr);padding-left:4px}
   .meldungen li,.berichte li{grid-template-columns:minmax(0,1fr)}
+  .berichte dl{gap:12px 14px}
+  .berichte dt{overflow-wrap:anywhere;font-size:.9rem}
+  .berichte dd{font-size:1.12rem;font-stretch:100%}
   .seitenkopf::after{width:120px;right:-24px}
   .seitenkopf h1{max-width:calc(100% - 70px)}
   .seitenkopf p{max-width:calc(100% - 92px)}

@@ -219,11 +219,11 @@
       const z = ["Guten Tag,", "", "bitte nennen Sie mir Preis und Ablauf für:"];
       if (liste.length) z.push(...liste.map(p => "- " + p)); else z.push("- (bitte Umbau oder Teil ergänzen)");
       const f = [["Fahrzeug", "fahrzeug"], ["Motor", "motor"], ["Baujahr", "baujahr"], ["Kilometerstand", "km"], ["Getriebe", "getriebe"], ["Ausführung", "weg"]].filter(([, n]) => wert(n)).map(([t, n]) => t + ": " + wert(n));
+      if (wert("kunde") === "Händler") f.push("Anfrage als: Händler");
       if (f.length) z.push("", ...f);
       if (wert("nachricht")) z.push("", wert("nachricht"));
       z.push("", "Mit freundlichen Grüßen");
       if (wert("name")) z.push(wert("name"));
-      if (wert("telefon")) z.push("Telefon: " + wert("telefon"));
       return z.join("\n");
     };
     const neu = () => {
@@ -233,7 +233,7 @@
         return el("li", {}, el("span", {}, p), b);
       }));
       leer.hidden = liste.length > 0;
-      const t = text(), an = wert("kunde") === "Händler" ? "haendler@projektopel.de" : "info@projektopel.de";
+      const t = text(), an = "info@projektopel.de";
       vor.textContent = t; $("#empfaenger").textContent = an; $("#gewerbe").hidden = wert("kunde") !== "Händler";
       mail.href = "mailto:" + an + "?subject=" + encodeURIComponent("Preisanfrage" + (wert("fahrzeug") ? " " + wert("fahrzeug") : "")) + "&body=" + encodeURIComponent(t.replace(/\n/g, "\r\n"));
       meldung.textContent = "";

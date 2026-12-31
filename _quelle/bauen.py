@@ -6,8 +6,6 @@ Q = os.path.dirname(os.path.abspath(__file__)); W = os.path.dirname(Q); sys.path
 import daten as D, daten_andere as A
 
 URL = "https://projektopel.de/"
-TEL, TELL = "+49 8031 91444", "+49803191444"
-KARTE = "https://www.google.com/maps/dir/?api=1&destination=Projekt+Opel+GmbH%2C+Staatsstra%C3%9Fe+40%2C+83059+Kolbermoor"
 KURVEN = json.load(open(os.path.join(Q, "kurven.json")))
 NAV_OPEL = [("opel-diesel.html", "Dieselmotoren"), ("opel-benzin.html", "Benzinmotoren"), ("speedster.html", "Speedster"), ("astra-zafira-opc.html", "Astra / Zafira OPC"),
             ("omega-b.html", "Omega B"), ("calibra-turbo.html", "Calibra Turbo"), ("vectra-raeder.html", "Vectra C / Signum Räder"), ("nutzfahrzeuge.html", "Nutzfahrzeuge")]
@@ -27,9 +25,8 @@ def seite(datei, titel, beschreibung, inhalt, index=True):
     kopf = "" if index else '<meta name="robots" content="noindex">\n'
     ld = ""
     if datei in ("index.html", "kontakt.html"):
-        ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "AutomotiveBusiness", "name": "Projekt Opel GmbH", "url": URL, "telephone": TELL, "faxNumber": "+49803198344",
-             "email": "info@projektopel.de", "image": URL + "pics/speedster-vorne.jpg", "address": {"@type": "PostalAddress", "streetAddress": "Staatsstraße 40", "postalCode": "83059", "addressLocality": "Kolbermoor", "addressCountry": "DE"},
-             "openingHours": "Mo-Fr 10:00-18:00"}, ensure_ascii=False) + "</script>\n"
+        ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "AutomotiveBusiness", "name": "Projekt Opel GmbH", "url": URL,
+             "email": "info@projektopel.de", "image": URL + "pics/speedster-vorne.jpg"}, ensure_ascii=False) + "</script>\n"
     html = f'''<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -59,10 +56,10 @@ def seite(datei, titel, beschreibung, inhalt, index=True):
 {inhalt}
 </main>
 <footer class="fuss-seite"><div class="breit">
-<div><h2>Projekt Opel GmbH</h2><p>Staatsstraße 40<br>83059 Kolbermoor</p><p><a href="tel:{TELL}">{TEL}</a><br><a href="mailto:info@projektopel.de">info@projektopel.de</a></p></div>
+<div><h2>Projekt Opel GmbH</h2><p>Anfragen bitte per E-Mail:<br><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p><a href="anfrage.html">Preis anfragen</a></p></div>
 <div><h2>Opel</h2><ul>{"".join(f'<li><a href="{u}">{t}</a></li>' for u, t in NAV_OPEL)}</ul></div>
 <div><h2>Andere Marken</h2><ul>{"".join(f'<li><a href="{u}">{t}</a></li>' for u, t in NAV_ANDERE)}</ul></div>
-<div><h2>Rechtliches</h2><ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="agb.html">AGB und Garantie</a></li><li><a href="widerruf.html">Widerrufsrecht</a></li></ul>
+<div><h2>Rechtliches</h2><ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="agb.html">AGB und Garantie</a></li><li><a href="widerruf.html">Widerruf und Gewährleistung</a></li></ul>
 <p style="margin-top:12px">In Zusammenarbeit mit <a href="https://loteclegacy.com/">LOTEC</a></p></div>
 <div class="klein"><p>Eigenständiges Unternehmen, nicht mit der Opel Automobile GmbH oder anderen genannten Herstellern verbunden. Marken- und Modellnamen dienen nur der Beschreibung der Fahrzeuge.</p><p>© Projekt Opel GmbH</p></div>
 </div></footer>
@@ -130,7 +127,7 @@ def werkzeug(gruppen):
     return f'''<div class="werkzeug"><label for="suche">Modell oder Motor suchen<input id="suche" type="search" autocomplete="off" placeholder="z. B. {h(gruppen[0][0].split(" / ")[0])} {h(gruppen[0][2][0]["motor"].split(" (")[0])}"></label>
 <ul class="sprungliste" aria-label="Zum Modell springen">{"".join(f'<li><a href="#{anker(g[0])}">{h(g[0])}</a></li>' for g in gruppen)}</ul></div>
 <p class="legende"><span>Leistung Serie</span><span>Mehrleistung nach dem Umbau</span></p>'''
-LEER = f'<p class="leer" id="leer" hidden>Kein Eintrag passt zu Ihrer Suche. Fragen Sie uns trotzdem: <a href="tel:{TELL}">{TEL}</a> oder <a href="anfrage.html">per E-Mail</a>.</p>'
+LEER = f'<p class="leer" id="leer" hidden>Kein Eintrag passt zu Ihrer Suche. Fragen Sie uns trotzdem <a href="anfrage.html">per E-Mail</a>.</p>'
 
 def teile(gruppen, modell):
     o = []
@@ -270,8 +267,8 @@ for m in finder:
             if "1.8 Turbo" in x["name"]: y["seite"] = "audi-vw-seat-skoda.html#audi-seat-skoda-vw"
 nmot = lambda G: sum(len(g[2]) for g in G)
 kachel = lambda u, b, alt, t, s: f'<a href="{u}"><img src="{b}" alt="{h(alt)}" loading="lazy" width="600" height="450"><b>{t}</b><span>{s}</span></a>'
-seite("index.html", "Projekt Opel GmbH: Der Spezialist für Turbo- und Kompressormotoren", "Leistungssteigerungen für Opel, Audi, VW, BMW, Mercedes und Peugeot: Motorelektronik, Ladeluftkühler, Kompressor-Umbauten, Fahrwerk und Bremsen aus Kolbermoor bei Rosenheim.",
-  f'''<section class="start"><div class="breit"><div class="text"><h1>Der Spezialist für Turbo- und Kompressormotoren</h1><p>Leistungssteigerungen für Opel und andere Marken: Motorelektronik, Ladeluftkühler, Kompressor-Umbauten, Fahrwerk und Bremsen. Aus Kolbermoor bei Rosenheim.</p><a class="knopf" href="#finder">Mein Fahrzeug wählen</a></div>
+seite("index.html", "Projekt Opel GmbH: Der Spezialist für Turbo- und Kompressormotoren", "Leistungssteigerungen für Opel, Audi, VW, BMW, Mercedes und Peugeot: Motorelektronik, Ladeluftkühler, Kompressor-Umbauten, Fahrwerk und Bremsen aus Oberbayern.",
+  f'''<section class="start"><div class="breit"><div class="text"><h1>Der Spezialist für Turbo- und Kompressormotoren</h1><p>Leistungssteigerungen für Opel und andere Marken: Motorelektronik, Ladeluftkühler, Kompressor-Umbauten, Fahrwerk und Bremsen. Aus Oberbayern.</p><a class="knopf" href="#finder">Mein Fahrzeug wählen</a></div>
 <div class="karte">{kurve("speedster", "Speedster Turbo auf dem Prüfstand", MAHA, K_SPEED)}</div></div></section>
 <section class="finder" id="finder"><div class="breit"><h2>Was ist bei Ihrem Fahrzeug möglich?</h2><div class="wahl"><label for="f-marke">Marke<select id="f-marke"><option value="">Marke wählen</option></select></label><label for="f-modell">Modell<select id="f-modell" disabled><option value="">Zuerst Marke wählen</option></select></label><label for="f-motor">Motor<select id="f-motor" disabled><option value="">Zuerst Modell wählen</option></select></label></div>
 <div class="treffer" id="treffer" aria-live="polite"></div><p class="still" style="margin:14px 0 0">Motor nicht dabei? Einige Umbauten gelten für mehrere Modelle und stehen am Ende der Modellliste, zum Beispiel „Alle Modelle mit 1.9 CDTI“. Sonst <a href="anfrage.html">fragen Sie uns</a>.</p><noscript><p style="margin-top:16px">Alle Motoren finden Sie auch ohne JavaScript in den Listen unten.</p></noscript>
@@ -285,15 +282,23 @@ seite("index.html", "Projekt Opel GmbH: Der Spezialist für Turbo- und Kompresso
 <section class="abschnitt"><div class="breit"><h2>Andere Marken</h2><ul class="liste-links" style="margin-top:0"><li><a href="audi-vw-seat-skoda.html"><b>Audi / VW / Seat / Skoda</b><span>1.8 Turbo, S3, TT, S4, RS4, RS6 und TDI-Motoren</span></a></li><li><a href="bmw.html"><b>BMW</b><span>1er bis 7er, X3 und X5 mit Dieselmotor</span></a></li><li><a href="mercedes.html"><b>Mercedes</b><span>A-Klasse bis S-Klasse, M-Klasse, Vito und Vaneo mit CDI</span></a></li><li><a href="peugeot.html"><b>Peugeot</b><span>206 bis 807, Partner, Expert und Boxer mit HDI</span></a></li></ul></div></section>
 <section class="abschnitt kuehl"><div class="breit test">{bild("pics/speedster-vorne.jpg", "Opel Speedster Turbo von Projekt Opel")}<div><h2>55 von 60 Punkten im Test von sport auto</h2><p style="margin-top:12px">So schnitt unser Speedster Turbo ab:</p><dl><div><dt>Kleiner Kurs Hockenheim</dt><dd>1.11,7 min</dd></div><div><dt>0 auf 100 km/h</dt><dd>4,9 s</dd></div><div><dt>18-Meter-Slalom</dt><dd>74,0 km/h</dd></div><div><dt>Bremsweg aus 100 km/h, warm</dt><dd>33,8 m</dd></div></dl><p class="still">Quelle: sport auto, Heft 12/2004, Seite 36 bis 39</p><p style="margin:0"><a href="testberichte.html">Alle Testberichte ansehen</a></p></div></div></section>
 <section class="abschnitt"><div class="breit"><h2>Gut zu wissen</h2><div class="gut"><div><h3>Steuergerät einschicken</h3><p>Bei vielen Motoren reicht es, das Steuergerät zu versenden. Astra H und Zafira B mit 2.0 Turbo müssen zu uns kommen.</p></div><div><h3>TÜV-Eintragung</h3><p>Für alle Motoren mit Motronic möglich. Prüf- und Gutachtenkosten berechnen wir im Einzelfall.</p></div><div><h3>Garantie</h3><p>3 Jahre auf Motronic-Änderung und Ladeluftkühler, dazu eine Garantie auf den Motor. Es gelten die <a href="agb.html#garantie">Garantiebedingungen</a>.</p></div><div><h3>Preise</h3><p>Preise nennen wir auf Anfrage, passend zu Ihrem Fahrzeug. Wählen Sie Umbauten und Teile aus und schicken Sie uns alles in einer E-Mail.</p></div></div></div></section>
-<section class="kontaktband"><div class="breit"><div><h2>Fragen Sie uns direkt</h2><p style="margin-top:8px">Montag bis Freitag, 10 bis 18 Uhr</p></div><div><p><a class="tel" href="tel:{TELL}">{TEL}</a></p><p><a href="mailto:info@projektopel.de">info@projektopel.de</a></p></div><div><p>Staatsstraße 40, 83059 Kolbermoor</p><p><a href="{KARTE}">Route in Google Maps öffnen</a></p></div></div></section>''')
+<section class="kontaktband"><div class="breit"><div><h2>Schreiben Sie uns</h2><p style="margin-top:8px">Nennen Sie uns Fahrzeug, Motor und Baujahr. Wir antworten mit Preis und Ablauf.</p></div><div><p><a class="tel" href="mailto:info@projektopel.de">info@projektopel.de</a></p><p><a class="knopf" href="anfrage.html" style="margin-top:8px">Preis anfragen</a></p></div></div></section>''')
 
 # ---------- Testberichte ----------
-B = [("Opel Speedster Turbo: „Flunder-Heiler“", "sport auto, Heft 12/2004, Seite 36 bis 39", "testberichte/speedsterturbo.pdf"), ("Opel Signum 3.0 V6 CDTI: „Kombi ohne Kasten“", "sport auto", "testberichte/signum30cdti.pdf"),
-     ("Projekt Opel: „Leistung in allen Lagen“", "Autotuning Sonderheft 2005, Seite 59", "testberichte/autotuningspezial05.pdf"), ("Opel Astra Turbo Coupé: „Out of Rosenheim“", "sport auto, Heft 3/2003, Seite 49", "testberichte/astraturbocoupe.pdf")]
-seite("testberichte.html", "Testberichte", "Testberichte über Projekt-Opel-Fahrzeuge: Speedster Turbo, Signum 3.0 CDTI und Astra Turbo Coupé in sport auto und Autotuning.",
-  kopf("Testberichte", "Was die Fachpresse über unsere Fahrzeuge geschrieben hat.") + '<div class="breit inhalt"><ul class="berichte">' +
-  "".join(f'<li><div><h2 style="font-size:1.2rem;font-style:normal;font-stretch:100%">{t}</h2><p class="still">{q}</p></div><a class="knopf zweit" href="{u}">Bericht öffnen (PDF, {os.path.getsize(os.path.join(W, u)) / 1e6:.1f} MB)</a></li>'.replace("0.4 MB", "0,4 MB").replace("0.6 MB", "0,6 MB").replace("2.1 MB", "2,1 MB").replace("0.1 MB", "0,1 MB") for t, q, u in B) +
-  '</ul><p class="still" style="margin-top:20px">Preise und Angaben in den Berichten stammen aus dem jeweiligen Erscheinungsjahr und gelten nicht mehr. Aktuelle Preise nennen wir auf Anfrage.</p></div>')
+B = [("Opel Speedster Turbo", "sport auto, Heft 12/2004, Seite 36 bis 39: „Flunder-Heiler“", "Von sport auto gemessen. In der Bewertung erhielt der Wagen 55 von 60 Punkten.",
+      [("Kleiner Kurs Hockenheim", "1.11,7 min"), ("0 auf 100 km/h", "4,9 s"), ("18-Meter-Slalom", "74,0 km/h"), ("Bremsweg aus 100 km/h, warm", "33,8 m")], ("speedster.html", "Zum Speedster")),
+     ("Opel Speedster Turbo mit 258 PS", "Autotuning Sonderheft 2005, Seite 59: „Leistung in allen Lagen“", "Bericht über das Tuning-Programm von Projekt Opel mit der offiziellen Rundenzeit auf dem kleinen Kurs.",
+      [("Kleiner Kurs Hockenheim", "1.11,62 min")], ("speedster.html#motorsport", "Zu den Motorsport-Umbauten")),
+     ("Opel Signum 3.0 V6 CDTI", "sport auto: „Kombi ohne Kasten“", "Leistungsstufe I durch Programmierung des Seriensteuergeräts, ohne Zusatzsteuergerät.",
+      [("Leistung", "156 kW / 212 PS"), ("0 auf 100 km/h", "8,5 s"), ("Höchstgeschwindigkeit", "230 km/h")], ("opel-diesel.html#vectra-c-signum", "Zu den Dieselmotoren")),
+     ("Opel Astra Turbo Coupé", "sport auto, Heft 3/2003, Seite 49: „Out of Rosenheim“", "Leistungsstufe II mit großem Ladeluftkühler. Fahrleistungen laut Artikel nach Herstellerangabe.",
+      [("Leistung", "190 kW / 258 PS"), ("Drehmoment", "395 Nm"), ("0 auf 100 km/h", "ca. 6,2 s"), ("Höchstgeschwindigkeit", "260 km/h")], ("astra-zafira-opc.html", "Zum Astra / Zafira OPC")),
+     ("Opel Omega Caravan Turbo", "Extra Tuning, Heft 25/1992, Seite 122 bis 124: „Werner – Beinhart“", "Dreiliter-Sechszylinder mit Turbolader und Ladeluftkühlung im Vergleich dreier Omega-Umbauten.",
+      [("Leistung", "257 kW / 350 PS"), ("Drehmoment", "490 Nm"), ("0 auf 100 km/h", "6,1 s"), ("Höchstgeschwindigkeit", "260 km/h")], ("opel-benzin.html#omega-a-senator-b", "Zum Omega A / Senator B"))]
+seite("testberichte.html", "Testberichte", "Projekt-Opel-Fahrzeuge im Test: Speedster Turbo, Signum 3.0 CDTI, Astra Turbo Coupé und Omega Caravan Turbo mit Messwerten und Quellen.",
+  kopf("Testberichte", "Messwerte unserer Fahrzeuge aus der Fachpresse, mit Heft und Seite zum Nachlesen.") + '<div class="breit inhalt"><ul class="berichte">' +
+  "".join(f'<li><div><h2>{h(t)}</h2><p class="still">{h(q)}</p><p>{h(x)}</p><p><a href="{l[0]}">{h(l[1])}</a></p></div><dl>{"".join(f"<div><dt>{h(a)}</dt><dd>{h(b)}</dd></div>" for a, b in w)}</dl></li>' for t, q, x, w, l in B) +
+  '</ul></div>')
 
 # ---------- Archiv ----------
 N = json.load(open(os.path.join(Q, "meldungen.json"), encoding="utf-8"))
@@ -304,17 +309,10 @@ seite("archiv.html", "Archiv", "Meldungen von Projekt Opel aus den Jahren 2003 b
   "".join(f'<li><div>{bild("pics/news/" + n["bild"], n["alt"]) if n.get("bild") else ""}</div><div><time datetime="{n["datum"]}">{datum(n["datum"])}</time><h2>{h(n["titel"])}</h2>{n["html"]}</div></li>'.replace("<figure>", "").replace("</figure>", "") for n in N) + '</ul></div>')
 
 # ---------- Kontakt ----------
-seite("kontakt.html", "Kontakt und Anfahrt", "Projekt Opel GmbH, Staatsstraße 40, 83059 Kolbermoor. Telefon +49 8031 91444, Montag bis Freitag 10 bis 18 Uhr.",
-  kopf("Kontakt und Anfahrt") + f'''<div class="breit inhalt"><div class="zweispaltig"><div class="recht"><h2 style="margin-top:0">Anschrift</h2><address>Projekt Opel GmbH<br>Staatsstraße 40<br>83059 Kolbermoor<br>Deutschland</address>
-<h2>Öffnungszeiten</h2><p>Montag bis Freitag, 10 bis 18 Uhr</p><h2>Telefon und Fax</h2><p>Telefon: <a href="tel:{TELL}">{TEL}</a><br>Fax: +49 8031 98344</p>
-<h2>E-Mail</h2><p>Privatkunden: <a href="mailto:info@projektopel.de">info@projektopel.de</a><br>Händler: <a href="mailto:haendler@projektopel.de">haendler@projektopel.de</a><br><span class="still">Händler bitte bei der ersten Anfrage einen Scan des Gewerbescheins anhängen.</span></p>
-<p><a class="knopf" href="anfrage.html">Preis anfragen</a></p><h2>Geschäftsführer</h2><p>Dipl.-Ing. (FH) Heinz Goßner</p></div>
-<div id="anfahrt"><h2 style="margin-bottom:14px">Anfahrt</h2><svg viewBox="0 0 520 388" role="img" aria-label="Anfahrtsskizze: Von der Autobahn A8 über die Ausfahrt Bad Aibling oder Rosenheim nach Kolbermoor in die Staatsstraße" style="width:100%;height:auto;background:var(--papier-kuehl);border:1px solid var(--linie);font:600 16px Archivo,Arial,sans-serif">
-<g fill="none" stroke="#a7adbe" stroke-width="9" stroke-linecap="round"><path d="M70 40 74 92 70 360M74 92H366L462 46M366 92 462 146M462 30V360M232 92V42M276 92V42"/></g><g stroke="#57687c" stroke-width="15" fill="none"><path d="M10 312H510M250 312V356"/></g><path d="M12 312H508" stroke="#fff" stroke-width="2"/>
-<circle cx="74" cy="92" r="11" fill="#57687c"/><circle cx="366" cy="92" r="11" fill="#57687c"/>
-<g fill="#1d2836"><text x="16" y="24">Bad Aibling</text><text x="254" y="30" text-anchor="middle">Kolbermoor</text><text x="504" y="22" text-anchor="end">Rosenheim</text><text x="96" y="82" font-weight="450">Staatsstraße</text><text x="84" y="266" font-weight="450">Ausfahrt Bad Aibling</text><text x="448" y="266" text-anchor="end" font-weight="450">Ausfahrt Rosenheim</text><text x="14" y="344">München</text><text x="506" y="344" text-anchor="end">Salzburg</text><text x="262" y="374" font-weight="600">Innsbruck</text></g>
-<path d="M240 104 250 92 260 104V150H138V104Z" transform="translate(4 4)" fill="#00338d"/><text x="203" y="137" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" font-style="italic">Projekt Opel</text></svg>
-<p style="margin-top:12px"><a class="knopf zweit" href="{KARTE}">Route in Google Maps öffnen</a></p><p class="still">Der Link öffnet Google Maps. Erst dann werden Daten an Google übertragen.</p></div></div></div>''')
+seite("kontakt.html", "Kontakt", "Anfragen an die Projekt Opel GmbH bitte per E-Mail an info@projektopel.de.",
+  kopf("Kontakt", "Anfragen beantworten wir per E-Mail.") + f'''<div class="breit inhalt"><div class="zweispaltig"><div class="recht"><h2 style="margin-top:0">E-Mail</h2><p class="gross"><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p>Diese Adresse gilt für alle Anfragen, auch für Händler und Werkstatttermine.</p>
+<h2>Das hilft uns für eine schnelle Antwort</h2><ul><li>Fahrzeug, Motor und Leistung</li><li>Baujahr und Kilometerstand</li><li>Schaltgetriebe oder Automatik</li><li>gewünschter Umbau oder gewünschte Teile</li><li>Einbau in der Werkstatt oder Versand</li></ul>
+<p>Händler hängen bei der ersten Anfrage bitte einen Scan des Gewerbescheins an.</p><p style="margin-top:22px"><a class="knopf" href="anfrage.html">Preis anfragen</a></p></div>{bild("pics/speedster-schraeg.jpg", "Blauer Opel Speedster Turbo von Projekt Opel")}</div></div>''')
 
 # ---------- Anfrage ----------
 feld = lambda i, t, k="", x="": f'<label for="{i}"{k}>{t}<input id="{i}" name="{i}" type="text" {x}></label>'
@@ -322,16 +320,16 @@ seite("anfrage.html", "Preis anfragen", "Preisanfrage an Projekt Opel: Umbauten 
   kopf("Preis anfragen", "Ergänzen Sie Ihr Fahrzeug. Die Seite stellt daraus eine fertige E-Mail zusammen, die Sie selbst abschicken. Die Anfrage ist unverbindlich und keine Bestellung.") + f'''<div class="breit inhalt anfrage"><form id="anfrage" autocomplete="on" novalidate>
 <h2 style="font-size:1.3rem">Ausgewählte Umbauten und Teile</h2><p id="keine" class="still" style="margin-top:8px">Noch nichts ausgewählt. Klicken Sie auf den Fahrzeugseiten auf „Preis auf Anfrage“ oder beschreiben Sie Ihren Wunsch unten in der Nachricht.</p><ul class="positionen" id="positionen"></ul>
 <h2 style="font-size:1.3rem;margin:30px 0 14px">Ihr Fahrzeug</h2><div class="felder">{feld("fahrzeug", "Fahrzeug", "", 'placeholder="z. B. Opel Astra G Caravan"')}{feld("motor", "Motor und Leistung", "", 'placeholder="z. B. 2.0 DTI, 100 PS"')}{feld("baujahr", "Baujahr", "", 'inputmode="numeric"')}{feld("km", "Kilometerstand", "", 'inputmode="numeric"')}
-<label for="getriebe">Getriebe<select id="getriebe" name="getriebe"><option value="">Bitte wählen</option><option>Schaltgetriebe</option><option>Automatik</option></select></label><label for="weg">Ausführung<select id="weg" name="weg"><option value="">Bitte wählen</option><option>Einbau bei Projekt Opel in Kolbermoor</option><option>Versand (Teile oder Steuergerät)</option><option>Noch offen</option></select></label>
+<label for="getriebe">Getriebe<select id="getriebe" name="getriebe"><option value="">Bitte wählen</option><option>Schaltgetriebe</option><option>Automatik</option></select></label><label for="weg">Ausführung<select id="weg" name="weg"><option value="">Bitte wählen</option><option>Einbau in der Werkstatt</option><option>Versand (Teile oder Steuergerät)</option><option>Noch offen</option></select></label>
 <label for="nachricht" class="ganz">Nachricht<textarea id="nachricht" name="nachricht"></textarea></label></div>
-<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihre Angaben</h2><div class="felder">{feld("name", "Name", "", 'autocomplete="name"')}{feld("telefon", "Telefon für Rückfragen (freiwillig)", "", 'autocomplete="tel" inputmode="tel"')}
+<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihre Angaben</h2><div class="felder">{feld("name", "Name", "", 'autocomplete="name"')}
 <fieldset class="ganz"><legend>Sie fragen an als</legend><div class="radio"><label><input type="radio" name="kunde" value="Privat" checked>Privatkunde</label><label><input type="radio" name="kunde" value="Händler">Händler</label></div><p id="gewerbe" class="still" hidden>Bitte hängen Sie bei der ersten Anfrage einen Scan des Gewerbescheins an die E-Mail an.</p></fieldset></div></form>
 <div class="vorschau"><h2 style="font-size:1.15rem;font-style:normal;font-stretch:100%">Ihre E-Mail an <span id="empfaenger">info@projektopel.de</span></h2><pre id="vorschau">Guten Tag,</pre><div class="knoepfe"><a class="knopf" id="mail" href="mailto:info@projektopel.de">Im E-Mail-Programm öffnen</a><button class="knopf zweit" id="kopie" type="button">Text kopieren</button></div><p id="meldung" role="status" style="margin:12px 0 0"></p>
-<p class="still" style="margin:14px 0 0;font-size:.95rem">Ihre Eingaben bleiben auf Ihrem Gerät, bis Sie die E-Mail abschicken. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>. Lieber telefonisch? <a href="tel:{TELL}">{TEL}</a></p></div></div>''')
+<p class="still" style="margin:14px 0 0;font-size:.95rem">Ihre Eingaben bleiben auf Ihrem Gerät, bis Sie die E-Mail abschicken. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></div></div>''')
 
 # ---------- Recht ----------
-for datei, titel, besch in (("impressum.html", "Impressum", "Impressum der Projekt Opel GmbH, Kolbermoor."), ("datenschutz.html", "Datenschutzerklärung", "Datenschutzerklärung der Projekt Opel GmbH."),
-                            ("agb.html", "Allgemeine Geschäftsbedingungen und Garantie", "AGB und Garantiebedingungen der Projekt Opel GmbH."), ("widerruf.html", "Widerrufsrecht", "Widerrufsbelehrung und Muster-Widerrufsformular der Projekt Opel GmbH.")):
+for datei, titel, besch in (("impressum.html", "Impressum", "Impressum der Projekt Opel GmbH."), ("datenschutz.html", "Datenschutzerklärung", "Datenschutzerklärung der Projekt Opel GmbH."),
+                            ("agb.html", "Allgemeine Geschäftsbedingungen und Garantie", "AGB und Garantiebedingungen der Projekt Opel GmbH."), ("widerruf.html", "Widerrufsrecht und Gewährleistung", "Widerrufsrecht und gesetzliche Gewährleistung für Kunden der Projekt Opel GmbH.")):
     seite(datei, titel, besch, kopf(titel) + '<div class="breit inhalt"><div class="text recht">' + open(os.path.join(Q, "texte", datei), encoding="utf-8").read() + "</div></div>")
 
 # ---------- 404, alte Adressen, Sitemap ----------
@@ -339,7 +337,7 @@ seite("404.html", "Seite nicht gefunden", "Diese Seite gibt es nicht.", kopf("Di
 p = os.path.join(W, "404.html"); s = open(p, encoding="utf-8").read()
 s = re.sub(r'(href|src)="(?!https?:|mailto:|tel:|#|/)', r'\1="/', s); open(p, "w", encoding="utf-8").write(s)
 
-ALT = {"news": "archiv.html", "kontakt_kontaktdaten": "kontakt.html", "kontakt_emailformular": "anfrage.html", "kontakt_anfahrt": "kontakt.html#anfahrt", "service_agb": "agb.html", "service_agb_garantie": "agb.html", "service_disclaimer": "impressum.html#haftung", "service_impressum": "impressum.html",
+ALT = {"news": "archiv.html", "kontakt_kontaktdaten": "kontakt.html", "kontakt_emailformular": "anfrage.html", "kontakt_anfahrt": "kontakt.html", "service_agb": "agb.html", "service_agb_garantie": "agb.html", "service_disclaimer": "impressum.html#haftung", "service_impressum": "impressum.html",
        "tuning_andere_audi_vw_seat_skoda": "audi-vw-seat-skoda.html", "tuning_andere_bmw": "bmw.html", "tuning_andere_mercedes": "mercedes.html", "tuning_andere_peugeot": "peugeot.html", "tuning_opel_astra_zafiraopc": "astra-zafira-opc.html", "tuning_opel_benzin": "opel-benzin.html",
        "tuning_opel_calibraturbo": "calibra-turbo.html", "tuning_opel_diesel": "opel-diesel.html", "tuning_opel_nutzfahrzeuge": "nutzfahrzeuge.html", "tuning_opel_omegab": "omega-b.html", "tuning_opel_speedster": "speedster.html"}
 def weiter(datei, neu, vor=""):
