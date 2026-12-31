@@ -12,7 +12,6 @@ Website der Projekt Opel GmbH, ausgeliefert über GitHub Pages: https://projekto
    - `meldungen.json`: Archiv
    - `daten_test.py`: Testberichte, Messwerte des Speedster-Tests und Forenstimmen
    - `texte/`: Impressum, Datenschutz, AGB, Widerruf
-   - `formular/senden.php`: Empfänger für die Formulare (läuft auf einem Webserver mit PHP, nicht auf GitHub)
    - `kurven.json`: Messwerte der Leistungskurven, übernommen aus den Datenblättern in `leistungskurven/`
    - `bauen.py`: Aufbau der Seiten, Menü, Startseite, Kontakt
 2. `python3 _quelle/bauen.py` ausführen (braucht Python 3 und Pillow).
@@ -22,10 +21,9 @@ Aussehen: `assets/stil.css`. Funktionen: `assets/seite.js`. Schrift: Archivo (SI
 
 ## Regeln
 
-- Keine Telefonnummer und keine Anschrift auf der Website und in den Datenblättern. Einzige Ausnahme ist das Impressum, dort ist die Anschrift Pflicht (§ 5 DDG). Kontakt nur über die Formulare und info@projektopel.de.
+- Keine Telefonnummer und keine Anschrift auf der Website und in den Datenblättern. Einzige Ausnahme ist das Impressum, dort ist die Anschrift Pflicht (§ 5 DDG). Einziger Kontaktweg ist info@projektopel.de. Es gibt bewusst kein Kontaktformular.
 - Die Artikel-Scans in `testberichte/` zeigen wir mit schriftlicher Erlaubnis (Auskunft Martin Gossner, 31.12.2026). Telefonnummer und Straße sind darin entfernt. Weitere Scans nur mit Erlaubnis des Verlags.
 - Keine Garantie auf Arbeiten und Teile versprechen. Der Satz zu den gesetzlichen Rechten bei Mängeln muss dabeistehen, sie lassen sich gegenüber Verbrauchern nicht ausschließen (§ 476, § 309 Nr. 8 BGB).
-- Die Formulare öffnen das E-Mail-Programm, solange `FORMULAR_ZIEL` in `bauen.py` leer ist. Mit einer Adresse senden sie direkt, und die Datenschutzerklärung passt sich an. Dann auch `FORMULAR_BETREIBER` ausfüllen.
 - Zitate aus Foren nur kurz, wörtlich und mit Link zur Quelle. Der Hinweis, dass die Beiträge ausgewählt und nicht überprüft sind, muss stehen bleiben (§ 5b Abs. 3 UWG).
 - Keine Preise auf der Website und in den Datenblättern. Überall steht „Preis auf Anfrage“.
 - Keine Dienste, Schriften, Karten oder Statistiken von anderen Anbietern einbinden. Sonst stimmt die Datenschutzerklärung nicht mehr und ein Cookie-Banner kann nötig werden.

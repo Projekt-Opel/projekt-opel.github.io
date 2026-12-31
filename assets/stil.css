@@ -31,8 +31,12 @@ p{margin:0 0 1em;max-width:68ch}
 .kopf .breit{display:flex;align-items:center;gap:26px;min-height:72px}
 .kopf .logo{flex:none;margin-top:2px}
 .kopf .logo img{width:232px;height:auto}
+.partner{flex:none;align-self:center;color:var(--tinte-2);font-size:.78rem;line-height:1.2;text-decoration:none;white-space:nowrap}
+.partner span{display:block;font-style:italic}
+.partner img{width:84px;height:auto;margin-top:4px}
+.partner:hover{color:var(--marine)}
 .nav{display:flex;align-items:center;gap:2px;margin-left:auto}
-.nav>a,.nav summary{display:flex;align-items:center;min-height:44px;padding:0 13px;color:var(--tinte);font-weight:600;text-decoration:none;cursor:pointer;list-style:none;border-radius:3px}
+.nav>a,.nav summary{white-space:nowrap;display:flex;align-items:center;min-height:44px;padding:0 13px;color:var(--tinte);font-weight:600;text-decoration:none;cursor:pointer;list-style:none;border-radius:3px}
 .nav summary::-webkit-details-marker{display:none}
 .nav summary::after{content:"";width:7px;height:7px;margin:-4px 0 0 8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .nav details[open] summary::after{transform:rotate(225deg);margin-top:4px}
@@ -240,7 +244,7 @@ body.mit-leiste{padding-bottom:70px}
 .fuss-seite .klein{grid-column:1/-1;border-top:1px solid #8b93a6;padding-top:14px;font-size:.92rem}
 .fuss-seite .klein p{max-width:110ch}
 
-@media(max-width:1060px){
+@media(max-width:1130px){
   .kopf .breit{flex-wrap:wrap;gap:0 16px}
   .menue-knopf{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 16px;border:2px solid var(--stahl);border-radius:3px;background:#fff;color:var(--tinte);font:650 1rem Archivo,Arial,sans-serif;cursor:pointer}
   .nav{display:none;flex:1 0 100%;flex-direction:column;align-items:stretch;gap:0;margin:0 -20px;padding:0 0 14px;background:#fff;max-height:calc(100dvh - 78px);overflow-y:auto}
@@ -372,3 +376,9 @@ body.mit-leiste{padding-bottom:70px}
   .stimmenband::after{display:none}
 }
 @media(max-width:359px){.mess .strecke{display:none}.technik div{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:600px){
+  .kopf{top:-30px}
+  .kopf .breit{padding-bottom:9px}
+  .partner{order:-1;flex:1 0 100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;height:30px;margin-bottom:6px;font-size:.84rem}
+  .partner img{width:72px;margin:0}
+}

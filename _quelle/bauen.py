@@ -6,10 +6,6 @@ Q = os.path.dirname(os.path.abspath(__file__)); W = os.path.dirname(Q); sys.path
 import daten as D, daten_andere as A, daten_test as T
 
 URL = "https://projektopel.de/"
-# Adresse des Formularempfängers (_quelle/formular/senden.php auf einem Webserver) und dessen Betreiber für die Datenschutzerklärung.
-# Leer: Die Formulare öffnen das E-Mail-Programm des Besuchers mit der fertigen Nachricht.
-FORMULAR_ZIEL = ""
-FORMULAR_BETREIBER = ""
 KURVEN = json.load(open(os.path.join(Q, "kurven.json")))
 NAV_OPEL = [("opel-diesel.html", "Dieselmotoren"), ("opel-benzin.html", "Benzinmotoren"), ("speedster.html", "Speedster"), ("astra-zafira-opc.html", "Astra / Zafira OPC"),
             ("omega-b.html", "Omega B"), ("calibra-turbo.html", "Calibra Turbo"), ("vectra-raeder.html", "Vectra C / Signum Räder"), ("nutzfahrzeuge.html", "Nutzfahrzeuge")]
@@ -32,7 +28,7 @@ def seite(datei, titel, beschreibung, inhalt, index=True):
         ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "AutomotiveBusiness", "name": "Projekt Opel GmbH", "url": URL,
              "email": "info@projektopel.de", "image": URL + "pics/speedster-vorne.jpg"}, ensure_ascii=False) + "</script>\n"
     html = f'''<!DOCTYPE html>
-<html lang="de"{f' data-formular="{h(FORMULAR_ZIEL)}"' if FORMULAR_ZIEL else ""}>
+<html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -53,6 +49,7 @@ def seite(datei, titel, beschreibung, inhalt, index=True):
 <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
 <header class="kopf"><div class="breit">
 <a class="logo" href="index.html"><img src="assets/logo.svg" alt="Projekt Opel GmbH, zur Startseite" width="232" height="48"></a>
+<a class="partner" href="https://loteclegacy.com/" target="_blank" rel="noopener"><span>in Zusammenarbeit mit</span> <img src="assets/lotec.svg" alt="LOTEC" width="84" height="23"></a>
 <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="nav">Menü</button>
 <nav class="nav" id="nav" aria-label="Hauptmenü">{gruppe("Opel", NAV_OPEL)}{gruppe("Andere Marken", NAV_ANDERE)}{a("testberichte.html", "Testberichte")}{a("archiv.html", "Archiv")}{a("kontakt.html", "Kontakt")}{a("anfrage.html", "Preis anfragen", ' class="knopf"')}</nav>
 </div></header>
@@ -60,7 +57,7 @@ def seite(datei, titel, beschreibung, inhalt, index=True):
 {inhalt}
 </main>
 <footer class="fuss-seite"><div class="breit">
-<div><h2>Projekt Opel GmbH</h2><p>Anfragen bitte per E-Mail oder Formular:<br><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p><a href="kontakt.html">Nachricht schreiben</a><br><a href="anfrage.html">Preis anfragen</a></p></div>
+<div><h2>Projekt Opel GmbH</h2><p>Anfragen bitte per E-Mail:<br><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p><a href="anfrage.html">Preis anfragen</a></p></div>
 <div><h2>Opel</h2><ul>{"".join(f'<li><a href="{u}">{t}</a></li>' for u, t in NAV_OPEL)}</ul></div>
 <div><h2>Andere Marken</h2><ul>{"".join(f'<li><a href="{u}">{t}</a></li>' for u, t in NAV_ANDERE)}</ul></div>
 <div><h2>Rechtliches</h2><ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="agb.html">AGB</a></li><li><a href="widerruf.html">Widerruf</a></li></ul>
@@ -131,7 +128,7 @@ def werkzeug(gruppen):
     return f'''<div class="werkzeug"><label for="suche">Modell oder Motor suchen<input id="suche" type="search" autocomplete="off" placeholder="z. B. {h(gruppen[0][0].split(" / ")[0])} {h(gruppen[0][2][0]["motor"].split(" (")[0])}"></label>
 <ul class="sprungliste" aria-label="Zum Modell springen">{"".join(f'<li><a href="#{anker(g[0])}">{h(g[0])}</a></li>' for g in gruppen)}</ul></div>
 <p class="legende"><span>Leistung Serie</span><span>Mehrleistung nach dem Umbau</span></p>'''
-LEER = f'<p class="leer" id="leer" hidden>Kein Eintrag passt zu Ihrer Suche. <a href="anfrage.html">Fragen Sie uns trotzdem</a>.</p>'
+LEER = f'<p class="leer" id="leer" hidden>Kein Eintrag passt zu Ihrer Suche. <a href="anfrage.html">Fragen Sie uns trotzdem per E-Mail</a>.</p>'
 
 def teile(gruppen, modell):
     o = []
@@ -282,10 +279,10 @@ seite("index.html", "Projekt Opel GmbH: Der Spezialist für Turbo- und Kompresso
 <ul class="liste-links"><li><a href="opel-diesel.html"><b>Dieselmotoren</b><span>{nmot(D.DIESEL)} Motoren, von Agila 1.3 CDTI bis Insignia 2.0 CDTI</span></a></li><li><a href="opel-benzin.html"><b>Benzinmotoren</b><span>{nmot(D.BENZIN)} Motoren, von Corsa 1.4 16V bis Vectra 2.8 V6 Turbo</span></a></li><li><a href="nutzfahrzeuge.html"><b>Nutzfahrzeuge</b><span>Combo, Vivaro und Movano</span></a></li><li><a href="vectra-raeder.html"><b>Vectra C / Signum Räder</b><span>Exklusive 18-Zoll-Radsätze</span></a></li></ul></div></section>
 <section class="abschnitt"><div class="breit"><h2>Andere Marken</h2><ul class="liste-links" style="margin-top:0"><li><a href="audi-vw-seat-skoda.html"><b>Audi / VW / Seat / Skoda</b><span>1.8 Turbo, S3, TT, S4, RS4, RS6 und TDI-Motoren</span></a></li><li><a href="bmw.html"><b>BMW</b><span>1er bis 7er, X3 und X5 mit Dieselmotor</span></a></li><li><a href="mercedes.html"><b>Mercedes</b><span>A-Klasse bis S-Klasse, M-Klasse, Vito und Vaneo mit CDI</span></a></li><li><a href="peugeot.html"><b>Peugeot</b><span>206 bis 807, Partner, Expert und Boxer mit HDI</span></a></li></ul></div></section>
 <section class="abschnitt kuehl"><div class="breit test">{bild("pics/speedster-vorne.jpg", "Opel Speedster Turbo von Projekt Opel")}<div><h2>55 von 60 Punkten im Test von sport auto</h2><p style="margin-top:12px">„Der Projekt Opel-Speedster Turbo ist eine Bombe“, schrieb sport auto 2004. Damals war das Platz 1 der Bestenliste, gefahren mit 265 PS, Gewindefahrwerk und Sportreifen. Bis 200 km/h war das Serienmodell fast sechs Sekunden langsamer.</p><dl><div><dt>Kleiner Kurs Hockenheim</dt><dd>1.11,7 min</dd></div><div><dt>0 auf 100 km/h</dt><dd>4,9 s</dd></div><div><dt>18-Meter-Slalom</dt><dd>74,0 km/h</dd></div><div><dt>Bremsweg aus 100 km/h, warm</dt><dd>33,8 m</dd></div></dl><p class="still">Quelle: sport auto, Heft 12/2004, Seite 36 bis 39</p><p style="margin:0"><a href="test-speedster.html">Alle Messwerte und der Artikel</a><br><a href="testberichte.html">Weitere Testberichte</a></p></div></div></section>
-<section class="abschnitt"><div class="breit"><h2>Gut zu wissen</h2><div class="gut"><div><h3>Steuergerät einschicken</h3><p>Bei vielen Motoren reicht es, das Steuergerät zu versenden. Astra H und Zafira B mit 2.0 Turbo müssen zu uns kommen.</p></div><div><h3>TÜV-Eintragung</h3><p>Für alle Motoren mit Motronic möglich. Prüf- und Gutachtenkosten berechnen wir im Einzelfall.</p></div><div><h3>Keine Garantie</h3><p>{KEINE}</p></div><div><h3>Preise</h3><p>Preise nennen wir auf Anfrage, passend zu Ihrem Fahrzeug. Wählen Sie Umbauten und Teile aus und schicken Sie uns alles in einer Anfrage.</p></div></div></div></section>
+<section class="abschnitt"><div class="breit"><h2>Gut zu wissen</h2><div class="gut"><div><h3>Steuergerät einschicken</h3><p>Bei vielen Motoren reicht es, das Steuergerät zu versenden. Astra H und Zafira B mit 2.0 Turbo müssen zu uns kommen.</p></div><div><h3>TÜV-Eintragung</h3><p>Für alle Motoren mit Motronic möglich. Prüf- und Gutachtenkosten berechnen wir im Einzelfall.</p></div><div><h3>Keine Garantie</h3><p>{KEINE}</p></div><div><h3>Preise</h3><p>Preise nennen wir auf Anfrage, passend zu Ihrem Fahrzeug. Wählen Sie Umbauten und Teile aus und schicken Sie uns alles in einer E-Mail.</p></div></div></div></section>
 <section class="stimmenband" aria-label="Fahrer in Opel-Foren"><div class="breit"><h2>Fahrer in Opel-Foren</h2><div class="folien">{"".join(f'''<figure{" class=aktiv" if i == 0 else ""}><blockquote>„{h(z)}“</blockquote><figcaption>{h(w)}, <a href="{h(u)}" rel="noopener noreferrer">{h(f)}</a></figcaption></figure>''' for i, (z, w, f, u) in enumerate(T.STIMMEN))}</div>
 <div class="steuer" hidden><button type="button" class="zurueck" aria-label="Vorherige Stimme"></button><button type="button" class="weiter" aria-label="Nächste Stimme"></button><button type="button" class="halt">Anhalten</button><span class="stand"></span></div><p class="still">Ausgewählte Forenbeiträge. Ob die Verfasser Kunden waren, haben wir nicht überprüft.</p></div></section>
-<section class="kontaktband"><div class="breit"><div><h2>Schreiben Sie uns</h2><p style="margin-top:8px">Nennen Sie uns Fahrzeug, Motor und Baujahr. Wir antworten mit Preis und Ablauf.</p></div><div><p><a class="tel" href="mailto:info@projektopel.de">info@projektopel.de</a></p><p class="knoepfe"><a class="knopf" href="anfrage.html">Preis anfragen</a><a class="knopf" href="kontakt.html">Nachricht schreiben</a></p></div></div></section>''')
+<section class="kontaktband"><div class="breit"><div><h2>Schreiben Sie uns</h2><p style="margin-top:8px">Nennen Sie uns Fahrzeug, Motor und Baujahr. Wir antworten mit Preis und Ablauf.</p></div><div><p><a class="tel" href="mailto:info@projektopel.de">info@projektopel.de</a></p><p><a class="knopf" href="anfrage.html" style="margin-top:8px">Preis anfragen</a></p></div></div></section>''')
 
 # ---------- Testberichte ----------
 def scan(datei, vorschau, titel):
@@ -326,37 +323,28 @@ seite("archiv.html", "Archiv", "Meldungen von Projekt Opel aus den Jahren 2003 b
   "".join(f'<li><div>{bild("pics/news/" + n["bild"], n["alt"]) if n.get("bild") else ""}</div><div><time datetime="{n["datum"]}">{datum(n["datum"])}</time><h2>{h(n["titel"])}</h2>{n["html"]}</div></li>'.replace("<figure>", "").replace("</figure>", "") for n in N) + '</ul></div>')
 
 # ---------- Kontakt ----------
-feld = lambda i, t, k="", x="", typ="text": f'<label for="{i}"{k}>{t}<input id="{i}" name="{i}" type="{typ}" {x}></label>'
-FALLE = '<div class="nur-sr" aria-hidden="true"><label>Dieses Feld bitte frei lassen<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>'
-DS = 'Wie wir mit Ihren Angaben umgehen, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.'
-seite("kontakt.html", "Kontakt", "Schreiben Sie der Projekt Opel GmbH über das Kontaktformular oder per E-Mail an info@projektopel.de.",
-  kopf("Kontakt", "Schreiben Sie uns über das Formular oder direkt per E-Mail.") + f'''<div class="breit inhalt anfrage"><form id="kontakt" autocomplete="on"><h2 style="font-size:1.3rem;margin-bottom:14px">Nachricht schreiben</h2><div class="felder">{feld("name", "Name", "", 'autocomplete="name" required maxlength="120"')}{feld("email", "Ihre E-Mail-Adresse", "", 'autocomplete="email" required maxlength="200"', "email")}{feld("fahrzeug", "Fahrzeug und Motor (freiwillig)", ' class="ganz"', 'placeholder="z. B. Opel Astra G Caravan 2.0 DTI, Baujahr 2002" maxlength="200"')}
-<label for="nachricht" class="ganz">Nachricht<textarea id="nachricht" name="nachricht" required maxlength="6000" style="min-height:170px"></textarea></label></div>{FALLE}<div class="knoepfe" style="margin-top:18px"><button class="knopf" type="submit">Nachricht senden</button></div><p class="meldung" role="status"></p><p class="still" style="font-size:.95rem;margin:0">{DS}</p></form>
-<div class="recht"><h2 style="margin-top:0">E-Mail</h2><p class="gross"><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p>Diese Adresse gilt für alle Anfragen, auch für Händler und Werkstatttermine. Händler schicken uns bei der ersten Anfrage bitte einen Scan des Gewerbescheins per E-Mail.</p>
-<h2>Preis für einen Umbau?</h2><p>In der Preisanfrage wählen Sie Umbauten und Teile aus und geben die Fahrzeugdaten gleich mit an.</p><p><a class="knopf zweit" href="anfrage.html">Preis anfragen</a></p>{bild("pics/speedster-schraeg.jpg", "Blauer Opel Speedster Turbo von Projekt Opel")}</div></div>''')
+seite("kontakt.html", "Kontakt", "Anfragen an die Projekt Opel GmbH bitte per E-Mail an info@projektopel.de.",
+  kopf("Kontakt", "Anfragen beantworten wir per E-Mail.") + f'''<div class="breit inhalt"><div class="zweispaltig"><div class="recht"><h2 style="margin-top:0">E-Mail</h2><p class="gross"><a href="mailto:info@projektopel.de">info@projektopel.de</a></p><p>Diese Adresse gilt für alle Anfragen, auch für Händler und Werkstatttermine.</p>
+<h2>Das hilft uns für eine schnelle Antwort</h2><ul><li>Fahrzeug, Motor und Leistung</li><li>Baujahr und Kilometerstand</li><li>Schaltgetriebe oder Automatik</li><li>gewünschter Umbau oder gewünschte Teile</li><li>Einbau in der Werkstatt oder Versand</li></ul>
+<p>Händler hängen bei der ersten Anfrage bitte einen Scan des Gewerbescheins an.</p><p style="margin-top:22px"><a class="knopf" href="anfrage.html">Preis anfragen</a></p></div>{bild("pics/speedster-schraeg.jpg", "Blauer Opel Speedster Turbo von Projekt Opel")}</div></div>''')
 
 # ---------- Anfrage ----------
-seite("anfrage.html", "Preis anfragen", "Preisanfrage an Projekt Opel: Umbauten und Teile auswählen, Fahrzeugdaten ergänzen und absenden.",
-  kopf("Preis anfragen", "Ergänzen Sie Ihr Fahrzeug und schicken Sie die Anfrage ab. Sie ist unverbindlich und keine Bestellung.") + f'''<div class="breit inhalt"><form id="anfrage" class="anfrage" autocomplete="on"><div>
+feld = lambda i, t, k="", x="": f'<label for="{i}"{k}>{t}<input id="{i}" name="{i}" type="text" {x}></label>'
+seite("anfrage.html", "Preis anfragen", "Preisanfrage an Projekt Opel: Umbauten und Teile auswählen, Fahrzeugdaten ergänzen und per E-Mail senden.",
+  kopf("Preis anfragen", "Ergänzen Sie Ihr Fahrzeug. Die Seite stellt daraus eine fertige E-Mail zusammen, die Sie selbst abschicken. Die Anfrage ist unverbindlich und keine Bestellung.") + f'''<div class="breit inhalt anfrage"><form id="anfrage" autocomplete="on" novalidate>
 <h2 style="font-size:1.3rem">Ausgewählte Umbauten und Teile</h2><p id="keine" class="still" style="margin-top:8px">Noch nichts ausgewählt. Klicken Sie auf den Fahrzeugseiten auf „Preis auf Anfrage“ oder beschreiben Sie Ihren Wunsch unten in der Nachricht.</p><ul class="positionen" id="positionen"></ul>
-<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihr Fahrzeug</h2><div class="felder">{feld("fahrzeug", "Fahrzeug", "", 'placeholder="z. B. Opel Astra G Caravan" required maxlength="200"')}{feld("motor", "Motor und Leistung", "", 'placeholder="z. B. 2.0 DTI, 100 PS" maxlength="120"')}{feld("baujahr", "Baujahr", "", 'inputmode="numeric" maxlength="20"')}{feld("km", "Kilometerstand", "", 'inputmode="numeric" maxlength="20"')}
+<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihr Fahrzeug</h2><div class="felder">{feld("fahrzeug", "Fahrzeug", "", 'placeholder="z. B. Opel Astra G Caravan"')}{feld("motor", "Motor und Leistung", "", 'placeholder="z. B. 2.0 DTI, 100 PS"')}{feld("baujahr", "Baujahr", "", 'inputmode="numeric"')}{feld("km", "Kilometerstand", "", 'inputmode="numeric"')}
 <label for="getriebe">Getriebe<select id="getriebe" name="getriebe"><option value="">Bitte wählen</option><option>Schaltgetriebe</option><option>Automatik</option></select></label><label for="weg">Ausführung<select id="weg" name="weg"><option value="">Bitte wählen</option><option>Einbau in der Werkstatt</option><option>Versand (Teile oder Steuergerät)</option><option>Noch offen</option></select></label>
-<label for="nachricht" class="ganz">Nachricht<textarea id="nachricht" name="nachricht" maxlength="6000"></textarea></label></div>
-<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihre Angaben</h2><div class="felder">{feld("name", "Name", "", 'autocomplete="name" required maxlength="120"')}{feld("email", "Ihre E-Mail-Adresse", "", 'autocomplete="email" required maxlength="200"', "email")}
-<fieldset class="ganz"><legend>Sie fragen an als</legend><div class="radio"><label><input type="radio" name="kunde" value="Privat" checked>Privatkunde</label><label><input type="radio" name="kunde" value="Händler">Händler</label></div><p id="gewerbe" class="still" hidden>Bitte schicken Sie uns bei der ersten Anfrage einen Scan des Gewerbescheins per E-Mail.</p></fieldset></div>{FALLE}</div>
-<div class="vorschau"><h2 style="font-size:1.15rem;font-style:normal;font-stretch:100%">Ihre Anfrage an info@projektopel.de</h2><pre id="vorschau">Guten Tag,</pre><div class="knoepfe"><button class="knopf" type="submit">Anfrage senden</button><button class="knopf zweit" id="kopie" type="button">Text kopieren</button></div><p class="meldung" role="status"></p>
-<p class="still" style="margin:0;font-size:.95rem">{DS}</p></div></form></div>''')
+<label for="nachricht" class="ganz">Nachricht<textarea id="nachricht" name="nachricht"></textarea></label></div>
+<h2 style="font-size:1.3rem;margin:30px 0 14px">Ihre Angaben</h2><div class="felder">{feld("name", "Name", "", 'autocomplete="name"')}
+<fieldset class="ganz"><legend>Sie fragen an als</legend><div class="radio"><label><input type="radio" name="kunde" value="Privat" checked>Privatkunde</label><label><input type="radio" name="kunde" value="Händler">Händler</label></div><p id="gewerbe" class="still" hidden>Bitte hängen Sie bei der ersten Anfrage einen Scan des Gewerbescheins an die E-Mail an.</p></fieldset></div></form>
+<div class="vorschau"><h2 style="font-size:1.15rem;font-style:normal;font-stretch:100%">Ihre E-Mail an <span id="empfaenger">info@projektopel.de</span></h2><pre id="vorschau">Guten Tag,</pre><div class="knoepfe"><a class="knopf" id="mail" href="mailto:info@projektopel.de">Im E-Mail-Programm öffnen</a><button class="knopf zweit" id="kopie" type="button">Text kopieren</button></div><p id="meldung" role="status" style="margin:12px 0 0"></p>
+<p class="still" style="margin:14px 0 0;font-size:.95rem">Ihre Eingaben bleiben auf Ihrem Gerät, bis Sie die E-Mail abschicken. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></div></div>''')
 
 # ---------- Recht ----------
-if FORMULAR_ZIEL:
-    F_KURZ = "Was Sie in ein Formular eintragen, senden wir erst ab, wenn Sie auf „Senden“ klicken."
-    F_LANG = f"Wenn Sie ein Formular auf dieser Website absenden, überträgt Ihr Browser Ihre Eingaben und Ihre IP-Adresse verschlüsselt an den Webserver unseres Dienstleisters {h(FORMULAR_BETREIBER)}. Er leitet die Nachricht sofort als E-Mail an unser Postfach weiter und speichert den Inhalt nicht. Zum Schutz vor Missbrauch zählt er Nachrichten je Besucher und merkt sich dafür höchstens eine Stunde lang eine verschlüsselte Prüfsumme der IP-Adresse. Rechtsgrundlage dafür ist Art. 6 Abs. 1 Buchst. f DSGVO, unser berechtigtes Interesse ist der Schutz vor automatisierten Nachrichten."
-else:
-    F_KURZ = "Die Formulare senden selbst nichts ab. Sie bereiten eine E-Mail vor, die Sie selbst verschicken."
-    F_LANG = "Was Sie in ein Formular eintragen, bleibt auf Ihrem Gerät. Erst wenn Sie die vorbereitete E-Mail aus Ihrem E-Mail-Programm abschicken, erhalten wir Ihre Angaben."
 for datei, titel, besch in (("impressum.html", "Impressum", "Impressum der Projekt Opel GmbH."), ("datenschutz.html", "Datenschutzerklärung", "Datenschutzerklärung der Projekt Opel GmbH."),
                             ("agb.html", "Allgemeine Geschäftsbedingungen", "Allgemeine Geschäftsbedingungen der Projekt Opel GmbH."), ("widerruf.html", "Widerrufsrecht", "Widerrufsrecht für Verbraucher bei der Projekt Opel GmbH.")):
-    seite(datei, titel, besch, kopf(titel) + '<div class="breit inhalt"><div class="text recht">' + open(os.path.join(Q, "texte", datei), encoding="utf-8").read().replace("{{FORMULAR_KURZ}}", F_KURZ).replace("{{FORMULAR}}", F_LANG) + "</div></div>")
+    seite(datei, titel, besch, kopf(titel) + '<div class="breit inhalt"><div class="text recht">' + open(os.path.join(Q, "texte", datei), encoding="utf-8").read() + "</div></div>")
 
 # ---------- 404, alte Adressen, Sitemap ----------
 seite("404.html", "Seite nicht gefunden", "Diese Seite gibt es nicht.", kopf("Diese Seite gibt es nicht") + f'<div class="breit inhalt"><p>Die Adresse ist falsch oder die Seite wurde verschoben. Wählen Sie oben im Menü Ihr Fahrzeug oder gehen Sie <a href="index.html">zur Startseite</a>.</p></div>', index=False)
