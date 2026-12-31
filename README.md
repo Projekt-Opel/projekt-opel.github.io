@@ -22,10 +22,11 @@ Aussehen: `assets/stil.css`. Funktionen: `assets/seite.js`. Schrift: Archivo (SI
 
 - Keine Telefonnummer und keine Anschrift auf der Website und in den Datenblättern. Einzige Ausnahme ist das Impressum, dort ist die Anschrift Pflicht (§ 5 DDG). Einziger Kontaktweg ist info@projektopel.de.
 - Keine Scans von Zeitschriftenartikeln ohne Erlaubnis des Verlags.
+- Zitate aus Foren nur kurz, wörtlich und mit Link zur Quelle. Der Hinweis, dass die Beiträge ausgewählt und nicht überprüft sind, muss stehen bleiben (§ 5b Abs. 3 UWG).
 - Keine Preise auf der Website und in den Datenblättern. Überall steht „Preis auf Anfrage“.
 - Keine Dienste, Schriften, Karten oder Statistiken von anderen Anbietern einbinden. Sonst stimmt die Datenschutzerklärung nicht mehr und ein Cookie-Banner kann nötig werden.
 - Über die Website werden keine Verträge geschlossen. Ein Bestell- oder Kaufknopf würde weitere Pflichten auslösen, zum Beispiel den Widerrufsbutton nach § 356a BGB.
-- Die alten Adressen (`section=….html`, `pics/*.html`) leiten auf die neuen Seiten um und sollen bleiben.
+- Die alten Adressen (`section=….html`, `pics/*.html`, `kontakt/kontakt.htm`) leiten auf die neuen Seiten um und sollen bleiben.
 
 ## DNS
 
