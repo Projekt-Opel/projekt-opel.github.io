@@ -23,7 +23,7 @@ Aussehen: `assets/stil.css`. Funktionen: `assets/seite.js`. Schrift: Archivo (SI
 
 - Keine Telefonnummer und keine Anschrift auf der Website und in den Datenblättern. Einzige Ausnahme ist das Impressum, dort ist die Anschrift Pflicht (§ 5 DDG). Einziger Kontaktweg ist info@projektopel.de. Es gibt bewusst kein Kontaktformular.
 - Die Artikel-Scans in `testberichte/` zeigen wir mit schriftlicher Erlaubnis (Auskunft Martin Gossner, 31.12.2026). Telefonnummer und Straße sind darin entfernt. Weitere Scans nur mit Erlaubnis des Verlags.
-- Keine Garantie auf Arbeiten und Teile versprechen. Der Satz zu den gesetzlichen Rechten bei Mängeln muss dabeistehen, sie lassen sich gegenüber Verbrauchern nicht ausschließen (§ 476, § 309 Nr. 8 BGB).
+- Keine Garantie auf Arbeiten und Teile versprechen. Der Hinweis steht nur in den AGB (Abschnitt 11), nicht als Kasten auf den Seiten (Wunsch Martin Gossner, 31.12.2026). Der Satz zu den gesetzlichen Rechten bei Mängeln muss dort dabeistehen, sie lassen sich gegenüber Verbrauchern nicht ausschließen (§ 476, § 309 Nr. 8 BGB).
 - Zitate aus Foren nur kurz, wörtlich und mit Link zur Quelle. Der Hinweis, dass die Beiträge ausgewählt und nicht überprüft sind, muss stehen bleiben (§ 5b Abs. 3 UWG).
 - Keine Preise auf der Website und in den Datenblättern. Überall steht „Preis auf Anfrage“.
 - Keine Dienste, Schriften, Karten oder Statistiken von anderen Anbietern einbinden. Sonst stimmt die Datenschutzerklärung nicht mehr und ein Cookie-Banner kann nötig werden.
